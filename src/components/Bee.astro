@@ -13,11 +13,7 @@
 
 <script>
 import * as THREE from "three";
-import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-
-// Bee body model (from the Melli prompt). If it can't load, a bee is built in code instead.
-const BEE_GLB = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132918_e8364d8f-7df2-4788-a725-dec28ec19af8.glb";
 
 const canvas = document.getElementById("bee") as HTMLCanvasElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -89,32 +85,73 @@ function buildWings(anchor: THREE.Vector3) {
   }
 }
 
-/* ---------- body: model, or a bee built in code ---------- */
-function stripeTexture() {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 64;
+/* ---------- the bee, built entirely in code (no files to load) ---------- */
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+function bandTexture() {
+  // rings along the abdomen: gold at the front, dark bands, dark tip
+  const c = document.createElement("canvas"); c.width = 16; c.height = 512;
   const x = c.getContext("2d")!;
-  const bands = ["#d6a43c", "#1a1410", "#e0b04a", "#1a1410", "#d9a842", "#1a1410", "#2a1f14"];
-  bands.forEach((col, i) => { x.fillStyle = col; x.fillRect(i * 512 / bands.length, 0, 512 / bands.length + 1, 64); });
+  const stops: [number, string][] = [[0, "#1b120a"], [.14, "#1b120a"], [.2, "#c8902e"], [.3, "#d9a440"], [.36, "#22170d"], [.46, "#22170d"], [.52, "#d29b3a"], [.6, "#dcaa48"], [.66, "#25190e"], [.75, "#25190e"], [.8, "#c99232"], [1, "#b98228"]];
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  stops.forEach(([o, col], i) => { g.addColorStop(o, col); if (i < stops.length - 1) g.addColorStop(Math.max(o, stops[i + 1][0] - .015), col); });
+  x.fillStyle = g; x.fillRect(0, 0, 16, 512);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+// fine hairs: thin cones standing on an ellipsoid, leaning backwards
+function fur(center: THREE.Vector3, rad: THREE.Vector3, count: number, len: [number, number], colors: string[], back = .5, skipBelow = -1) {
+  const geo = new THREE.ConeGeometry(.0028, 1, 4, 1, true); geo.translate(0, .5, 0);
+  const mat = new THREE.MeshStandardMaterial({ roughness: .95, metalness: 0 });
+  const mesh = new THREE.InstancedMesh(geo, mat, count);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  let n = 0;
+  while (n < count) {
+    const dir = new THREE.Vector3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)); if (dir.lengthSq() > 1 || dir.lengthSq() < .01) continue; dir.normalize();
+    if (dir.y < skipBelow) continue;
+    const pos = new THREE.Vector3(dir.x * rad.x, dir.y * rad.y, dir.z * rad.z).add(center);
+    const nrm = new THREE.Vector3(dir.x / rad.x, dir.y / rad.y, dir.z / rad.z).normalize();
+    nrm.add(new THREE.Vector3(-back, 0, 0)).add(new THREE.Vector3(rnd(-.25, .25), rnd(-.25, .25), rnd(-.25, .25))).normalize();
+    q.setFromUnitVectors(up, nrm);
+    const L = rnd(len[0], len[1]);
+    m.compose(pos, q, new THREE.Vector3(1, L, 1));
+    mesh.setMatrixAt(n, m); mesh.setColorAt(n, col.set(colors[(Math.random() * colors.length) | 0]).multiplyScalar(rnd(.8, 1.15)));
+    n++;
+  }
+  return mesh;
+}
+function tube(points: number[][], r: number, color = "#1a120b") {
+  return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))), 24, r, 7), new THREE.MeshStandardMaterial({ color, roughness: .6 }));
 }
 function codeBee() {
   const g = new THREE.Group();
-  const fuzz = (color: string) => new THREE.MeshPhysicalMaterial({ color, roughness: .85, sheen: 1, sheenRoughness: .6, sheenColor: new THREE.Color("#f3d58a") });
-  const abd = new THREE.Mesh(new THREE.SphereGeometry(.5, 48, 32), new THREE.MeshPhysicalMaterial({ map: stripeTexture(), roughness: .7, sheen: .8, sheenColor: new THREE.Color("#f6dc96") }));
-  abd.scale.set(.62, .38, .38); abd.rotation.z = Math.PI / 2; abd.rotation.y = Math.PI; abd.position.x = -.2; g.add(abd);
-  const thorax = new THREE.Mesh(new THREE.SphereGeometry(.2, 40, 28), fuzz("#c9963a")); thorax.position.set(.16, .02, 0); g.add(thorax);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 32, 24), new THREE.MeshPhysicalMaterial({ color: "#16110c", roughness: .45, clearcoat: .6 }));
-  head.position.set(.38, 0, 0); g.add(head);
+  // abdomen (rear), banded
+  const abdGeo = new THREE.SphereGeometry(1, 64, 40); abdGeo.rotateZ(-Math.PI / 2);
+  const abd = new THREE.Mesh(abdGeo, new THREE.MeshPhysicalMaterial({ map: bandTexture(), roughness: .55, clearcoat: .35, clearcoatRoughness: .5, sheen: .6, sheenColor: new THREE.Color("#f2d08a") }));
+  abd.scale.set(.3, .17, .17); abd.position.set(-.26, -.02, 0); abd.rotation.z = .12; g.add(abd);
+  // thorax (middle), deep brown under a coat of golden hair
+  const thorax = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), new THREE.MeshStandardMaterial({ color: "#3a2614", roughness: .9 }));
+  thorax.scale.set(.14, .13, .13); thorax.position.set(.07, .02, 0); g.add(thorax);
+  // head with big compound eyes
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 40, 28), new THREE.MeshPhysicalMaterial({ color: "#1c140c", roughness: .5, clearcoat: .4 }));
+  head.scale.set(.085, .1, .1); head.position.set(.24, 0, 0); g.add(head);
   for (const s of [1, -1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(.07, 24, 16), new THREE.MeshPhysicalMaterial({ color: "#0b0a08", roughness: .15, clearcoat: 1 }));
-    eye.scale.set(.7, 1, .7); eye.position.set(.42, .03, .08 * s); g.add(eye);
-    const ant = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.46, .07, .04 * s), new THREE.Vector3(.56, .2, .09 * s), new THREE.Vector3(.66, .22, .13 * s)]), 12, .008, 6), new THREE.MeshStandardMaterial({ color: "#16110c" }));
-    g.add(ant);
-    for (const lx of [.08, .2, .3]) {
-      const leg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(lx, -.1, .06 * s), new THREE.Vector3(lx - .05, -.24, .2 * s), new THREE.Vector3(lx - .12, -.34, .24 * s)]), 10, .012, 6), new THREE.MeshStandardMaterial({ color: "#1d150e", roughness: .8 }));
-      g.add(leg);
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshPhysicalMaterial({ color: "#120d09", roughness: .18, clearcoat: 1, clearcoatRoughness: .1, sheen: .4, sheenColor: new THREE.Color("#6b4a2a") }));
+    eye.scale.set(.05, .075, .035); eye.position.set(.255, .015, .07 * s); eye.rotation.y = .3 * s; g.add(eye);
+    // elbowed antennae
+    g.add(tube([[.3, .05, .03 * s], [.36, .11, .05 * s], [.39, .13, .07 * s], [.47, .1, .11 * s], [.53, .06, .13 * s]], .006));
+    // three jointed legs per side; the hind leg carries a pollen basket
+    const legs = [[.12, 0], [.05, 1], [-.03, 2]];
+    for (const [lx, k] of legs) {
+      const spread = [.18, .2, .24][k], back = [-.02, -.06, -.14][k];
+      g.add(tube([[lx, -.06, .07 * s], [lx + .01, -.13, (spread * .55) * s], [lx + back, -.2, spread * s], [lx + back * 1.5, -.29, (spread + .04) * s]], k === 2 ? .009 : .007, "#24180e"));
+      if (k === 2) { const pb = new THREE.Mesh(new THREE.SphereGeometry(.028, 20, 14), new THREE.MeshStandardMaterial({ color: "#e0a83a", roughness: .8 })); pb.scale.set(1.3, .8, .9); pb.position.set(lx + back * 1.1, -.2, spread * s); g.add(pb); }
     }
   }
+  // stinger
+  const st = new THREE.Mesh(new THREE.ConeGeometry(.012, .06, 8), new THREE.MeshStandardMaterial({ color: "#140d07" })); st.rotation.z = Math.PI / 2 + .12; st.position.set(-.58, -.06, 0); g.add(st);
+  // fur
+  g.add(fur(new THREE.Vector3(.07, .02, 0), new THREE.Vector3(.14, .13, .13), 2600, [.035, .06], ["#d8a64a", "#c8923a", "#e6bd6a", "#a8762c"], .45));
+  g.add(fur(new THREE.Vector3(.24, 0, 0), new THREE.Vector3(.08, .095, .095), 420, [.02, .035], ["#b88a40", "#7a5626"], .1));
+  g.add(fur(new THREE.Vector3(-.26, -.02, 0), new THREE.Vector3(.3, .17, .17), 2400, [.012, .022], ["#d6a446", "#3a2a18", "#c4923a"], .8));
   return g;
 }
 function normalise(model: THREE.Object3D) {
@@ -125,20 +162,12 @@ function normalise(model: THREE.Object3D) {
   box = new THREE.Box3().setFromObject(holder);
   model.position.sub(box.getCenter(new THREE.Vector3()));
   box = new THREE.Box3().setFromObject(holder);
-  buildWings(new THREE.Vector3(box.min.x + (box.max.x - box.min.x) * .66, box.max.y * .86, (box.max.z - box.min.z) * .05));
+  // wings hinge on top of the thorax
+  buildWings(new THREE.Vector3(box.min.x + (box.max.x - box.min.x) * .62, box.max.y * .78, (box.max.z - box.min.z) * .04));
 }
 let ready = false;
-function onReady() { ready = true; canvas.classList.add("ready"); }
-let settled = false;
-const fallback = () => { if (settled) return; settled = true; normalise(codeBee()); onReady(); };
-const timer = setTimeout(fallback, 9000);
-new GLTFLoader().load(BEE_GLB, gltf => {
-  if (settled) return; settled = true; clearTimeout(timer);
-  const m = gltf.scene;
-  m.traverse((o: any) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .7; } });
-  m.rotation.set(0, Math.PI / 2, 0); // head from +Z to +X
-  normalise(m); onReady();
-}, undefined, () => { clearTimeout(timer); fallback(); });
+normalise(codeBee());
+ready = true; requestAnimationFrame(() => canvas.classList.add("ready"));
 
 /* ---------- where the bee goes ---------- */
 type Stop = { el: HTMLElement; x: number; y: number; s: number; yaw: number; pitch: number; roll: number; anchor?: HTMLElement };

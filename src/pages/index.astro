@@ -3,6 +3,8 @@ import { existsSync } from "node:fs";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Bee from "../components/Bee.astro";
+import GlassHex from "../components/GlassHex.astro";
+import NordicMap from "../components/NordicMap.astro";
 import { SITE, CASES, APPEARANCES } from "../data/site.js";
 import { u } from "../lib/url.js";
 
@@ -19,18 +21,24 @@ const services = [
   { title: "Stakeholder networks and facilitation", text: "Networks and partnerships that build trust and real progress between public and private actors.", items: ["Network and partnership design", "Roundtables and workshops", "Facilitation of complex collaborations"], ex: "Concept, format and launch of a new cross-sector stakeholder network." },
   { title: "Conference concepts and moderation", text: "Events with purpose, energy and a strategic flow. Not just another speaking slot.", items: ["Narrative and programme design", "Speaker briefing", "Moderation in Danish and English"], ex: "Lead moderator and content designer for a high-level Nordic energy conference." },
 ];
+const facing = [
+  { q: "We're entering a new market", service: "Strategic analysis and market insight", how: "A clear picture of the policy targets, the rules and the people who decide, before you commit.", case: "Stakeholder analysis and roadmap for Copenhagen Atomics entering the Swedish nuclear market." },
+  { q: "We need the right people on board", service: "Stakeholder networks and facilitation", how: "The right people around the table, and a format that turns meetings into progress.", case: "Engaging key Nordic climate and industry stakeholders for the SteelZero launch with the Climate Group." },
+  { q: "We're planning a conference", service: "Conference concepts and moderation", how: "A programme with a point, briefed speakers and a moderator who keeps the energy up, in Danish or English.", case: "Steering Committee Chair for the DK UK Association's energy conferences in 2016, 2018 and 2023." },
+];
 const topics = ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Defence and resilience", "Industrial decarbonisation", "Bioeconomy", "Nordic and Baltic cooperation"];
 
 const quoteA = "If you need to strengthen your business' or industry's collaborative advantage in this space,";
 const quoteB = "you need to connect with Karen Marie Sandgren.";
 ---
-<Base intro>
+<Base>
   <Bee />
   <svg class="thread" id="thread" aria-hidden="true"><path id="threadPath" d="" /></svg>
 
   <!-- 1. HERO -->
-  <header class="hero" id="top" data-bee="0.58,0.22,0.95,150,6,-4" data-bee-mobile="0.5,0.55,0.5,150,6,-4" data-thread="0.93">
-    <canvas class="comb" id="comb" aria-hidden="true"></canvas>
+  <header class="hero" id="top" data-bee="0.5,0.42,0.6,150,6,-4" data-bee-mobile="0.5,0.55,0.5,150,6,-4" data-thread="0.93">
+    <GlassHex />
+    <canvas class="pollen" id="pollen" aria-hidden="true"></canvas>
     <div class="wrap">
       <h1>
         <span class="line"><span>Energy, security</span></span>
@@ -41,7 +49,7 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
         <p>{SITE.person} helps companies, organisations and networks understand and shape the energy landscape, from first analysis to the moment on stage.</p>
         <div class="where">The Nordics, the Baltic Sea region <span>and the UK</span></div>
         <div class="ctas">
-          <a class="btn gold" href="#contact" data-magnetic>Book a conversation <span class="ar" set:html={ar} /></a>
+          <a class="btn gold" href="#contact">Book a conversation <span class="ar" set:html={ar} /></a>
         </div>
       </div>
     </div>
@@ -54,7 +62,7 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
       <div class="kicker"><b>01</b><span></span></div>
       <div class="about">
         <div class="rv">
-          <div class="frame" data-hover>
+          <div class="frame">
             <div class="photo">
               {hasPhoto ? <img src={u("/images/karen.jpg")} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
             </div>
@@ -70,6 +78,26 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
             <div><b>DA·EN</b><span>Moderation in Danish and English</span></div>
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 2b. WHAT ARE YOU FACING? -->
+  <section id="facing" data-thread="0.965">
+    <div class="wrap">
+      <h2 class="h2 rv">What are you <em>facing?</em></h2>
+      <div class="pick rv" role="tablist" aria-label="Choose your situation">
+        {facing.map((f, i) => <button class:list={["pick-b", { on: i === 0 }]} role="tab" aria-selected={i === 0 ? "true" : "false"} data-i={i}>{f.q}</button>)}
+      </div>
+      <div class="pick-panels">
+        {facing.map((f, i) => (
+          <div class:list={["pick-p", { on: i === 0 }]} role="tabpanel" data-i={i}>
+            <div class="pp-a"><b>{f.service}</b><p>{f.how}</p></div>
+            <div class="pp-b"><span>Done before</span><p>{f.case}</p></div>
+            <a class="btn gold" href="#contact">Talk about this <span class="ar" set:html={ar} /></a>
+          </div>
+        ))}
       </div>
     </div>
   </section>
@@ -98,7 +126,7 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
 
   <!-- 4. FOCUS -->
   <section id="focus" style="padding-left:0;padding-right:0" data-thread="0.035">
-    <div class="wrap"><div class="kicker"><b>03</b><span></span></div><h2 class="h2 rv" style="margin-bottom:60px">Where she <em>works.</em></h2></div>
+    <div class="wrap"><div class="kicker"><b>03</b><span></span></div><h2 class="h2 rv">Where she <em>works.</em></h2><NordicMap /></div><div style="height:90px"></div>
     <div class="marq" aria-label={topics.join(", ")}><div class="track">
       {[0, 1].map(() => topics.slice(0, 4).map((t, i) => <><span class:list={{ f: i === 0 }} data-hover>{t}</span><i>✦</i></>))}
     </div></div>
@@ -140,20 +168,20 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
             </a>
           ))}
         </div>
-        <a class="btn more" href={u("/posts/")} data-magnetic>All notes <span class="ar" set:html={ar} /></a>
+        <a class="btn more" href={u("/posts/")}>All notes <span class="ar" set:html={ar} /></a>
       </div>
     </section>
   )}
 
-  <!-- 7. APPEARANCES -->
-  <section id="appearances" data-thread="0.965">
-    <div class="wrap">
-      <div class="kicker"><b>06</b><span></span></div>
-      <h2 class="h2 rv">On <em>stage.</em></h2>
-      <div class="stage">
+  <!-- 7. APPEARANCES: scrolls sideways while pinned -->
+  <section id="appearances" class="htl" data-thread="0.965">
+    <div class="htl-pin">
+      <div class="wrap"><div class="kicker"><b>06</b><span></span></div><h2 class="h2">On <em>stage.</em></h2></div>
+      <div class="htl-track" id="htl">
         {appearances.map(a => (
-          <div class="ap rv"><div class="y">{a.year}</div><div class="t">{a.title}</div><div class="w">{a.where}</div><div class="r">{a.role}</div></div>
+          <article class="htl-card"><div class="y">{a.year}</div><h3>{a.title}</h3><p>{a.where}</p><span class="r">{a.role}</span></article>
         ))}
+        <article class="htl-card next"><div class="y">Next</div><h3>Your conference?</h3><p>Concept, programme and moderation.</p><a class="btn" href="#contact">Get in touch <span class="ar" set:html={ar} /></a></article>
       </div>
     </div>
   </section>
@@ -177,8 +205,8 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
       <h2><span class="line"><span>Let's talk.</span></span></h2>
       <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
       <div class="ctas">
-        <a class="btn gold" href={`mailto:${SITE.email}`} data-magnetic>Email Karen Marie <span class="ar" set:html={ar} /></a>
-        <a class="btn" href={SITE.linkedin} data-magnetic>LinkedIn <span class="ar" set:html={ar} /></a>
+        <a class="btn gold" href={`mailto:${SITE.email}`}>Email Karen Marie <span class="ar" set:html={ar} /></a>
+        <a class="btn" href={SITE.linkedin}>LinkedIn <span class="ar" set:html={ar} /></a>
       </div>
       <div class="tel"><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></div>
     </div>
@@ -188,37 +216,48 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
   (() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* ---- honeycomb light field in the hero ---- */
-    const cv = document.getElementById("comb"), cx = cv.getContext("2d");
-    let W = 0, H = 0, dpr = 1, mx = -999, my = -999, visible = true;
-    const R = 34; // hex radius
-    function size() { dpr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    addEventListener("resize", size); size();
-    cv.parentElement.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-    cv.parentElement.addEventListener("pointerleave", () => { mx = my = -999; });
-    new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(cv);
-    function hex(x, y, r) { cx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; cx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } cx.closePath(); }
-    function draw(t) {
-      requestAnimationFrame(draw);
-      if (!visible) return;
-      cx.clearRect(0, 0, W, H);
-      const w = Math.sqrt(3) * R, h = R * 1.5;
-      // a slow light drifts across the comb, the cursor adds its own
-      const lx = W * (.62 + Math.sin(t / 5200) * .22), ly = H * (.38 + Math.cos(t / 6900) * .2);
-      for (let row = -1, y = 0; y < H + R; row++, y = row * h) {
-        for (let col = -1; col * w < W + w; col++) {
-          const x = col * w + (row % 2 ? w / 2 : 0);
-          const d1 = Math.hypot(x - lx, y - ly), d2 = Math.hypot(x - mx, y - my);
-          const glow = Math.max(0, 1 - d1 / (W * .42)) * .55 + Math.max(0, 1 - d2 / 240);
-          const fade = Math.min(1, y / (H * .35)) * .9 + .1; // quieter behind the headline top
-          hex(x, y, R - 1.5);
-          cx.strokeStyle = `rgba(176,138,54,${(.05 + glow * .32) * fade})`; cx.lineWidth = 1; cx.stroke();
-          if (glow > .7) { cx.fillStyle = `rgba(216,181,103,${(glow - .7) * .22 * fade})`; cx.fill(); }
-        }
-      }
-      if (reduce) return;
+    /* ---- pollen: gold specks drift off the pointer in the hero ---- */
+    const pc = document.getElementById("pollen"), px = pc.getContext("2d"); let specks = [], pv = true;
+    const psize = () => { const d = Math.min(devicePixelRatio, 2); pc.width = pc.clientWidth * d; pc.height = pc.clientHeight * d; px.setTransform(d, 0, 0, d, 0, 0); };
+    addEventListener("resize", psize); psize();
+    new IntersectionObserver(([e]) => pv = e.isIntersecting).observe(pc);
+    if (!reduce) pc.parentElement.addEventListener("pointermove", e => {
+      const r = pc.getBoundingClientRect();
+      for (let i = 0; i < 2; i++) specks.push({ x: e.clientX - r.left, y: e.clientY - r.top, vx: (Math.random() - .5) * .6, vy: Math.random() * .4 + .1, r: Math.random() * 2.2 + .6, life: 1 });
+      if (specks.length > 160) specks.splice(0, specks.length - 160);
+    });
+    (function pl() {
+      requestAnimationFrame(pl); if (!pv) return;
+      px.clearRect(0, 0, pc.clientWidth, pc.clientHeight);
+      specks = specks.filter(p => (p.life -= .012) > 0);
+      for (const p of specks) { p.x += p.vx + Math.sin(p.life * 9) * .25; p.y += p.vy; px.beginPath(); px.arc(p.x, p.y, p.r, 0, 6.283); px.fillStyle = `rgba(200,156,62,${p.life * .85})`; px.fill(); }
+    })();
+
+    /* ---- what are you facing? ---- */
+    document.querySelectorAll(".pick-b").forEach(b => b.addEventListener("click", () => {
+      const i = b.dataset.i;
+      document.querySelectorAll(".pick-b").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b ? "true" : "false"); });
+      document.querySelectorAll(".pick-p").forEach(p => p.classList.toggle("on", p.dataset.i === i));
+    }));
+
+    /* ---- horizontal timeline: pinned, scrolls sideways ---- */
+    const htl = document.querySelector(".htl"), track = document.getElementById("htl"), cards = [...track.children];
+    let over = 0;
+    function htlSize() {
+      if (innerWidth < 900 || reduce) { htl.style.height = ""; track.style.transform = ""; over = 0; return; }
+      over = Math.max(0, track.scrollWidth - innerWidth + 80);
+      htl.style.height = (innerHeight + over) + "px";
     }
-    requestAnimationFrame(draw);
+    function htlTick() {
+      if (!over) { cards.forEach(c => c.classList.add("lit")); return; }
+      const r = htl.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (htl.offsetHeight - innerHeight)));
+      track.style.transform = `translateX(${-p * over}px)`;
+      cards.forEach(c => { const b = c.getBoundingClientRect(); const mid = b.left + b.width / 2; c.classList.toggle("lit", Math.abs(mid - innerWidth * .45) < b.width * .75); });
+    }
+    addEventListener("resize", () => { htlSize(); htlTick(); });
+    addEventListener("scroll", htlTick, { passive: true });
+    htlSize(); htlTick();
 
     /* ---- services: rows open and close ---- */
     document.querySelectorAll(".svc-row").forEach(row => {
@@ -227,7 +266,7 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
       row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
     });
 
-    /* ---- dossiers tilt toward the cursor ---- */
+    /* ---- case files tilt slightly toward the pointer ---- */
     if (!reduce && matchMedia("(hover:hover)").matches) document.querySelectorAll("[data-tilt]").forEach(el => {
       el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-6px)`; });
       el.addEventListener("pointerleave", () => el.style.transform = "");
@@ -257,7 +296,7 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
       if (q) { const r = q.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35))); const n = reduce ? words.length : Math.round(k * words.length); words.forEach((w, i) => w.classList.toggle("on", i < n)); }
     }
     addEventListener("scroll", tick, { passive: true });
-    addEventListener("resize", buildThread);
+    addEventListener("resize", () => setTimeout(buildThread, 50));
     addEventListener("load", buildThread); buildThread();
     if (document.fonts) document.fonts.ready.then(buildThread);
   })();
