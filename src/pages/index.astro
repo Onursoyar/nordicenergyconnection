@@ -4,142 +4,262 @@ import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
 import Bee from "../components/Bee.astro";
 import { SITE, CASES, APPEARANCES } from "../data/site.js";
+import { u } from "../lib/url.js";
 
-// Her photo: put a file called karen.jpg in public/images/ and it appears automatically
+// Her photo: put karen.jpg in public/images/ and it appears automatically
 const hasPhoto = existsSync("public/images/karen.jpg");
-
 const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
+const arrow = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h11M9 4l4 4-4 4"/></svg>`;
+const ar = arrow + arrow;
+
+const services = [
+  { title: "Strategic analysis and market insight", text: "Political and market analysis within energy and climate, for organisations that need to understand a market before they move into it.", items: ["Briefs and whitepapers", "Scenario development", "Policy and regulatory mapping"], ex: "Analysis of Sweden's nuclear policy for an international energy client." },
+  { title: "Stakeholder networks and facilitation", text: "Networks and partnerships that build trust and real progress between public and private actors.", items: ["Network and partnership design", "Roundtables and workshops", "Facilitation of complex collaborations"], ex: "Concept, format and launch of a new cross-sector stakeholder network." },
+  { title: "Conference concepts and moderation", text: "Events with purpose, energy and a strategic flow. Not just another speaking slot.", items: ["Narrative and programme design", "Speaker briefing", "Moderation in Danish and English"], ex: "Lead moderator and content designer for a high-level Nordic energy conference." },
+];
+const topics = ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Defence and resilience", "Industrial decarbonisation", "Bioeconomy", "Nordic and Baltic cooperation"];
+
+const quoteA = "If you need to strengthen your business' or industry's collaborative advantage in this space,";
+const quoteB = "you need to connect with Karen Marie Sandgren.";
 ---
-<Base>
+<Base intro>
   <Bee />
-  <!-- 1. HERO (the bee animation will live here later) -->
-  <header class="hero" id="top" data-bee="0.62,-0.05,1.0,150,6,-4" data-bee-mobile="0.45,-0.62,0.55,150,6,-4">
-    <img class="watermark" src="/logo-mark.svg" alt="">
+  <svg class="thread" id="thread" aria-hidden="true"><path id="threadPath" d="" /></svg>
+
+  <!-- 1. HERO -->
+  <header class="hero" id="top" data-bee="0.58,0.22,0.95,150,6,-4" data-bee-mobile="0.5,0.55,0.5,150,6,-4" data-thread="0.93">
+    <canvas class="comb" id="comb" aria-hidden="true"></canvas>
     <div class="wrap">
-      <h1 class="rv">Energy, security and the green transition. <span>Connected.</span></h1>
-      <p class="rv">{SITE.person} helps companies, organisations and networks understand and shape the energy landscape across the Nordics, the Baltic Sea region and the UK.</p>
-      <div class="ctas rv"><a class="btn" href="#contact">Book a conversation</a><a class="btn ghost" href="#work">See selected work</a></div>
+      <h1>
+        <span class="line"><span>Energy, security</span></span>
+        <span class="line"><span>and the green transition,</span></span>
+        <span class="line"><span><em>connected.</em></span></span>
+      </h1>
+      <div class="hero-foot rv">
+        <p>{SITE.person} helps companies, organisations and networks understand and shape the energy landscape, from first analysis to the moment on stage.</p>
+        <div class="where">The Nordics, the Baltic Sea region <span>and the UK</span></div>
+        <div class="ctas">
+          <a class="btn gold" href="#contact" data-magnetic>Book a conversation <span class="ar" set:html={ar} /></a>
+        </div>
+      </div>
     </div>
+    <div class="scrollcue" aria-hidden="true"></div>
   </header>
 
   <!-- 2. ABOUT -->
-  <section id="about" data-bee="-0.22,0.72,0.5,125,10,6" data-bee-mobile="0.6,0.78,0.4,125,10,6">
-    <div class="wrap about-grid">
-      <div class="portrait rv">
-        {hasPhoto && <img src="/images/karen.jpg" alt={SITE.person}>}
-        <div class="cap"><b>{SITE.person}</b><small>{SITE.role}</small></div>
-      </div>
-      <div>
-        <h2 class="h2 rv">Strategic advisor, storyteller and facilitator.</h2>
-        <p class="lead rv">Karen Marie works where politics, markets and sustainability meet, and where communication, positioning and stakeholder engagement decide what moves. She works independently and internationally with clients who want to move the needle and communicate with purpose.</p>
-        <div class="facts rv">
-          <div><b>2016</b><span>Designing energy conferences since</span></div>
-          <div><b>3</b><span>Regions: Nordics, Baltics, UK</span></div>
-          <div><b>DA / EN</b><span>Moderation languages</span></div>
+  <section id="about" data-bee="-0.12,0.74,0.48,125,10,6" data-bee-mobile="0.6,0.8,0.36,125,10,6" data-thread="0.035">
+    <div class="wrap">
+      <div class="kicker"><b>01</b><span></span></div>
+      <div class="about">
+        <div class="rv">
+          <div class="frame" data-hover>
+            <div class="photo">
+              {hasPhoto ? <img src={u("/images/karen.jpg")} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
+            </div>
+          </div>
+          <div class="name">{SITE.person}<small>{SITE.role}, Nordic Energy Connection</small></div>
+        </div>
+        <div>
+          <h2 class="h2 rv">Strategic advisor, storyteller and <em>facilitator.</em></h2>
+          <p class="lead rv">Karen Marie works where politics, markets and sustainability meet, and where communication, positioning and stakeholder engagement decide what actually moves. She works independently and internationally with clients who want to move the needle and communicate with purpose.</p>
+          <div class="facts rv">
+            <div><b data-count="2016">2016</b><span>Designing high-level energy conferences since</span></div>
+            <div><b data-count="3">3</b><span>Regions: the Nordics, the Baltics and the UK</span></div>
+            <div><b>DA·EN</b><span>Moderation in Danish and English</span></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. SERVICES -->
-  <section class="dark" id="services" data-bee="0.72,0.66,0.62,40,-6,-8" data-bee-mobile="0.6,0.78,0.4,40,-6,-8">
+  <!-- 3. SERVICES (night) -->
+  <section id="services" data-tone="ink" data-bee="0.74,0.66,0.5,40,-6,-8" data-bee-mobile="0.62,0.82,0.36,40,-6,-8" data-thread="0.965">
     <div class="wrap">
-      <h2 class="h2 rv">Three ways to work together.</h2>
-      <p class="lead rv">From the first analysis to the moment on stage.</p>
-      <div class="cards">
-        <article class="card rv">
-          <div class="n">01</div><h3>Strategic analysis and market insight</h3>
-          <p>Political and market analysis within energy and climate.</p>
-          <ul><li>Briefs and whitepapers</li><li>Scenario development</li><li>Policy and regulatory mapping</li></ul>
-          <div class="ex">Example: analysis of Sweden's nuclear policy for an international energy client.</div>
-        </article>
-        <article class="card rv">
-          <div class="n">02</div><h3>Stakeholder networks and facilitation</h3>
-          <p>Networks and partnerships that build trust and progress across sectors.</p>
-          <ul><li>Network and partnership design</li><li>Roundtables and workshops</li><li>Facilitation of complex collaborations</li></ul>
-          <div class="ex">Example: concept, format and launch of a new cross-sector stakeholder network.</div>
-        </article>
-        <article class="card rv">
-          <div class="n">03</div><h3>Conference concepts and moderation</h3>
-          <p>Events with purpose, energy and a strategic flow, not just another speaking slot.</p>
-          <ul><li>Narrative and programme design</li><li>Speaker briefing</li><li>Moderation in Danish and English</li></ul>
-          <div class="ex">Example: lead moderator and content designer for a high-level Nordic energy conference.</div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. FOCUS AREAS -->
-  <section id="focus">
-    <div class="wrap">
-      <h2 class="h2 rv">Focus areas.</h2>
-      <div class="chips rv">
-        <span class="g">Energy security</span><span>Nuclear energy</span><span>Offshore wind</span><span>Power-to-X</span>
-        <span>Industrial decarbonisation</span><span class="g">Defence and resilience</span><span>Bioeconomy</span><span>Nordic and Baltic cooperation</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. SELECTED WORK -->
-  <section class="sand" id="work" data-bee="0.74,0.66,0.6,160,8,4" data-bee-mobile="0.6,0.78,0.4,160,8,4">
-    <div class="wrap">
-      <h2 class="h2 rv">Selected work.</h2>
-      <div class="cases">
-        {CASES.map(c => (
-          <article class="case rv"><div class="who">{c.who}</div><h3>{c.title}</h3><p>{c.text}</p><span class="tag">{c.tag}</span></article>
+      <div class="kicker"><b>02</b><span></span></div>
+      <h2 class="h2 rv">Three ways to <em>work together.</em></h2>
+      <div class="svc">
+        {services.map((s, i) => (
+          <div class:list={["svc-row rv", { open: i === 0 }]} role="button" tabindex="0" aria-expanded={i === 0 ? "true" : "false"}>
+            <div class="n">0{i + 1}</div>
+            <h3>{s.title}</h3>
+            <div class="pm" aria-hidden="true"></div>
+            <div class="svc-body"><div><div class="svc-in">
+              <p>{s.text}</p>
+              <ul>{s.items.map(it => <li>{it}</li>)}</ul>
+              <div class="ex">{s.ex}</div>
+            </div></div></div>
+          </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 6. LATEST POSTS (written in the admin page) -->
+  <!-- 4. FOCUS -->
+  <section id="focus" style="padding-left:0;padding-right:0" data-thread="0.035">
+    <div class="wrap"><div class="kicker"><b>03</b><span></span></div><h2 class="h2 rv" style="margin-bottom:60px">Where she <em>works.</em></h2></div>
+    <div class="marq" aria-label={topics.join(", ")}><div class="track">
+      {[0, 1].map(() => topics.slice(0, 4).map((t, i) => <><span class:list={{ f: i === 0 }} data-hover>{t}</span><i>✦</i></>))}
+    </div></div>
+    <div class="marq rev" aria-hidden="true"><div class="track">
+      {[0, 1].map(() => topics.slice(4).map((t, i) => <><span class:list={{ f: i === 0 }} data-hover>{t}</span><i>✦</i></>))}
+    </div></div>
+  </section>
+
+  <!-- 5. WORK -->
+  <section id="work" data-bee="0.76,0.7,0.48,160,8,4" data-bee-mobile="0.62,0.82,0.36,160,8,4" data-thread="0.965">
+    <div class="wrap">
+      <div class="kicker"><b>04</b><span></span></div>
+      <h2 class="h2 rv">Selected <em>work.</em></h2>
+      <div class="dossiers">
+        {CASES.map((c, i) => (
+          <article class="dossier rv" data-tilt>
+            <div class="file"><b>{c.who}</b><span>File 0{i + 1}</span></div>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+            <div class="stamp"><span>{c.tag}</span></div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. POSTS -->
   {posts.length > 0 && (
-    <section id="posts">
+    <section id="posts" data-thread="0.035">
       <div class="wrap">
-        <h2 class="h2 rv">Latest posts.</h2>
-        <div class="posts">
+        <div class="kicker"><b>05</b><span></span></div>
+        <h2 class="h2 rv">Latest <em>notes.</em></h2>
+        <div class="plist">
           {posts.map(p => (
-            <a class="post rv" href={`/posts/${p.id}/`}>
-              <div class="img">{p.data.image && <img src={p.data.image} alt="" loading="lazy">}</div>
-              <div class="in"><time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time><h3>{p.data.title}</h3><p>{p.data.summary}</p></div>
+            <a class="prow rv" href={u(`/posts/${p.id}/`)}>
+              <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
+              <div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div>
+              <div class="thumb">{p.data.image && <img src={u(p.data.image)} alt="" loading="lazy">}</div>
             </a>
           ))}
         </div>
-        <a class="btn ghost more rv" href="/posts/">All posts</a>
+        <a class="btn more" href={u("/posts/")} data-magnetic>All notes <span class="ar" set:html={ar} /></a>
       </div>
     </section>
   )}
 
   <!-- 7. APPEARANCES -->
-  <section class="sand" id="appearances">
+  <section id="appearances" data-thread="0.965">
     <div class="wrap">
-      <h2 class="h2 rv">Conferences, panels and moderation.</h2>
-      <div class="list">
+      <div class="kicker"><b>06</b><span></span></div>
+      <h2 class="h2 rv">On <em>stage.</em></h2>
+      <div class="stage">
         {appearances.map(a => (
-          <div class="row rv"><div class="y">{a.year}</div><div class="t">{a.title}</div><div class="w">{a.where}</div><div class="r"><span>{a.role}</span></div></div>
+          <div class="ap rv"><div class="y">{a.year}</div><div class="t">{a.title}</div><div class="w">{a.where}</div><div class="r">{a.role}</div></div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- 8. TESTIMONIAL -->
-  <section class="quote" data-bee="0.66,-0.1,0.7,120,4,0" data-bee-mobile="0.6,0.78,0.4,120,4,0">
+  <!-- 8. QUOTE -->
+  <section class="quote" id="quote" data-bee="0.7,0.42,0.5,120,4,0" data-bee-mobile="0.62,0.82,0.36,120,4,0" data-thread="0.035">
     <div class="wrap">
-      <blockquote class="rv">"If you need to strengthen your business' or industry's collaborative advantage in this space, <span>you need to connect with Karen Marie Sandgren."</span></blockquote>
-      <cite class="rv">Gunnar P. Larsen, Managing Director, DK UK Association</cite>
+      <span class="mark" aria-hidden="true">“</span>
+      <blockquote id="q">
+        {quoteA.split(" ").map(w => <><span class="w">{w}</span> </>)}
+        {quoteB.split(" ").map(w => <><span class="w g">{w}</span> </>)}
+      </blockquote>
+      <cite>Gunnar P. Larsen, Managing Director, DK UK Association</cite>
     </div>
   </section>
 
-  <!-- 9. CONTACT -->
-  <section class="dark contact" id="contact" data-bee="0,0,1,90,25,0" data-bee-anchor="#landing-logo">
+  <!-- 9. CONTACT (night) -->
+  <section class="contact" id="contact" data-tone="ink" data-bee="0,0,1,90,25,0" data-bee-anchor="#landing-logo">
     <div class="wrap">
-      <img id="landing-logo" class="landing-logo" src="/logo-mark.svg" alt="" width="110" height="110">
-      <h2 class="h2 rv">Let's talk about what you want to move.</h2>
-      <p class="lead rv">A short call is the easiest way to find out if and how Karen Marie can help.</p>
-      <div class="ctas rv"><a class="btn" href={`mailto:${SITE.email}`}>Email Karen Marie</a><a class="btn ghost" href={SITE.linkedin}>LinkedIn</a></div>
-      <div class="ways rv"><a href={`mailto:${SITE.email}`}>{SITE.email}</a><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></div>
+      <img id="landing-logo" class="landing-logo" src={u("/logo-mark.svg")} alt="" width="110" height="110">
+      <h2><span class="line"><span>Let's talk.</span></span></h2>
+      <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div class="ctas">
+        <a class="btn gold" href={`mailto:${SITE.email}`} data-magnetic>Email Karen Marie <span class="ar" set:html={ar} /></a>
+        <a class="btn" href={SITE.linkedin} data-magnetic>LinkedIn <span class="ar" set:html={ar} /></a>
+      </div>
+      <div class="tel"><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></div>
     </div>
   </section>
+
+  <script is:inline>
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    /* ---- honeycomb light field in the hero ---- */
+    const cv = document.getElementById("comb"), cx = cv.getContext("2d");
+    let W = 0, H = 0, dpr = 1, mx = -999, my = -999, visible = true;
+    const R = 34; // hex radius
+    function size() { dpr = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    addEventListener("resize", size); size();
+    cv.parentElement.addEventListener("pointermove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    cv.parentElement.addEventListener("pointerleave", () => { mx = my = -999; });
+    new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(cv);
+    function hex(x, y, r) { cx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; cx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } cx.closePath(); }
+    function draw(t) {
+      requestAnimationFrame(draw);
+      if (!visible) return;
+      cx.clearRect(0, 0, W, H);
+      const w = Math.sqrt(3) * R, h = R * 1.5;
+      // a slow light drifts across the comb, the cursor adds its own
+      const lx = W * (.62 + Math.sin(t / 5200) * .22), ly = H * (.38 + Math.cos(t / 6900) * .2);
+      for (let row = -1, y = 0; y < H + R; row++, y = row * h) {
+        for (let col = -1; col * w < W + w; col++) {
+          const x = col * w + (row % 2 ? w / 2 : 0);
+          const d1 = Math.hypot(x - lx, y - ly), d2 = Math.hypot(x - mx, y - my);
+          const glow = Math.max(0, 1 - d1 / (W * .42)) * .55 + Math.max(0, 1 - d2 / 240);
+          const fade = Math.min(1, y / (H * .35)) * .9 + .1; // quieter behind the headline top
+          hex(x, y, R - 1.5);
+          cx.strokeStyle = `rgba(176,138,54,${(.05 + glow * .32) * fade})`; cx.lineWidth = 1; cx.stroke();
+          if (glow > .7) { cx.fillStyle = `rgba(216,181,103,${(glow - .7) * .22 * fade})`; cx.fill(); }
+        }
+      }
+      if (reduce) return;
+    }
+    requestAnimationFrame(draw);
+
+    /* ---- services: rows open and close ---- */
+    document.querySelectorAll(".svc-row").forEach(row => {
+      const toggle = () => { const open = !row.classList.contains("open"); document.querySelectorAll(".svc-row").forEach(r => { r.classList.remove("open"); r.setAttribute("aria-expanded", "false"); }); if (open) { row.classList.add("open"); row.setAttribute("aria-expanded", "true"); } };
+      row.addEventListener("click", toggle);
+      row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    });
+
+    /* ---- dossiers tilt toward the cursor ---- */
+    if (!reduce && matchMedia("(hover:hover)").matches) document.querySelectorAll("[data-tilt]").forEach(el => {
+      el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-6px)`; });
+      el.addEventListener("pointerleave", () => el.style.transform = "");
+    });
+
+    /* ---- quote lights up word by word as you scroll ---- */
+    const words = [...document.querySelectorAll("#q .w")], q = document.getElementById("q");
+    /* ---- the gold thread ---- */
+    const svg = document.getElementById("thread"), path = document.getElementById("threadPath");
+    let len = 0, top0 = 0, top1 = 1;
+    function buildThread() {
+      const docH = document.documentElement.scrollHeight;
+      svg.setAttribute("height", docH); svg.setAttribute("viewBox", `0 0 ${innerWidth} ${docH}`); svg.style.height = docH + "px";
+      const pts = [...document.querySelectorAll("[data-thread]")].map(el => { const r = el.getBoundingClientRect(); return [innerWidth * +el.dataset.thread, r.top + scrollY + r.height * (el.id === "top" ? .78 : .5)]; });
+      const lg = document.getElementById("landing-logo").getBoundingClientRect();
+      pts.push([lg.left + lg.width / 2, lg.top + scrollY - 6]);
+      let d = `M${pts[0][0]},${pts[0][1]}`;
+      for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my2 = (y0 + y1) / 2; d += ` C${x0},${my2} ${x1},${my2} ${x1},${y1}`; }
+      path.setAttribute("d", d); len = path.getTotalLength();
+      path.style.strokeDasharray = len; top0 = pts[0][1]; top1 = pts[pts.length - 1][1];
+      tick();
+    }
+    function tick() {
+      const y = scrollY + innerHeight * .62;
+      const p = reduce ? 1 : Math.min(1, Math.max(0, (y - top0) / (top1 - top0)));
+      path.style.strokeDashoffset = len * (1 - p);
+      if (q) { const r = q.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35))); const n = reduce ? words.length : Math.round(k * words.length); words.forEach((w, i) => w.classList.toggle("on", i < n)); }
+    }
+    addEventListener("scroll", tick, { passive: true });
+    addEventListener("resize", buildThread);
+    addEventListener("load", buildThread); buildThread();
+    if (document.fonts) document.fonts.ready.then(buildThread);
+  })();
+  </script>
 </Base>

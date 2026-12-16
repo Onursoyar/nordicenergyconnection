@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
+import { u } from "../../lib/url.js";
 
 export async function getStaticPaths() {
   const posts = await getCollection("posts");
@@ -11,18 +12,18 @@ const { Content } = await render(post);
 const d = post.data;
 const fmt = (x: Date) => x.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 ---
-<Base title={d.title} description={d.summary} image={d.image} solidNav>
-  <article class="article" style="padding-bottom:120px">
+<Base title={d.title} description={d.summary} image={d.image}>
+  <article class="article">
     <div class="wrap">
       <time datetime={d.date.toISOString()}>{fmt(d.date)}</time>
-      <h1>{d.title}</h1>
-      <p class="sum">{d.summary}</p>
-      {d.image && <div class="cover"><img src={d.image} alt=""></div>}
-      <div class="prose" style="margin-top:40px"><Content /></div>
+      <h1><span class="line"><span>{d.title}</span></span></h1>
+      <p class="sum rv">{d.summary}</p>
+      {d.image && <div class="cover rv"><img src={u(d.image)} alt=""></div>}
+      <div class="prose rv"><Content /></div>
       {d.linkedin && (
-        <a class="li-card" href={d.linkedin} target="_blank" rel="noopener"><b>Read and comment on LinkedIn</b><span class="btn">Open post</span></a>
+        <a class="li-card" href={d.linkedin} target="_blank" rel="noopener"><b>Read and comment on LinkedIn</b><span class="btn sm">Open post</span></a>
       )}
-      <a class="back" href="/posts/">← All posts</a>
+      <a class="back" href={u("/posts/")}>← All notes</a>
     </div>
   </article>
 </Base>

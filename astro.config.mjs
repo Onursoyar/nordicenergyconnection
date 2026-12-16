@@ -1,6 +1,8 @@
 import { defineConfig } from "astro/config";
 
-// When the domain is connected, this is the address Google sees.
+// SITE_URL and BASE_PATH are set by the GitHub Pages workflow.
+// When the real domain is connected: SITE_URL=https://www.nordicenergyconnection.com and BASE_PATH=/
 export default defineConfig({
-  site: "https://www.nordicenergyconnection.com",
+  site: process.env.SITE_URL || "https://www.nordicenergyconnection.com",
+  base: process.env.BASE_PATH || "/",
 });

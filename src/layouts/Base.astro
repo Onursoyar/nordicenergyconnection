@@ -1,12 +1,13 @@
 ---
 import "../styles/global.css";
 import { SITE } from "../data/site.js";
+import { u } from "../lib/url.js";
 
-interface Props { title?: string; description?: string; image?: string; solidNav?: boolean; }
-const { title, description = SITE.description, image, solidNav = false } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; intro?: boolean; }
+const { title, description = SITE.description, image, intro = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.person}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = image ? new URL(image, Astro.site) : null;
+const ogImage = image ? new URL(u(image), Astro.site) : null;
 
 // Tells Google who she is and what she works on
 const person = {
@@ -14,13 +15,14 @@ const person = {
   "@type": "Person",
   name: SITE.person,
   jobTitle: SITE.role,
-  worksFor: { "@type": "Organization", name: SITE.name, url: Astro.site?.href },
+  worksFor: { "@type": "Organization", name: SITE.name, url: new URL(u("/"), Astro.site).href },
   email: `mailto:${SITE.email}`,
   sameAs: [SITE.linkedin],
   knowsAbout: ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Green transition", "Stakeholder engagement", "Conference moderation"],
   areaServed: ["Nordic countries", "Baltic Sea region", "United Kingdom"],
   knowsLanguage: ["Danish", "English"],
 };
+const arrow = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h11M9 4l4 4-4 4"/></svg>`;
 ---
 <!DOCTYPE html>
 <html lang="en" class="no-js">
@@ -30,7 +32,8 @@ const person = {
   <title>{fullTitle}</title>
   <meta name="description" content={description}>
   <link rel="canonical" href={canonical}>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml">
+  <meta name="theme-color" content="#F3EEE4">
   <meta property="og:type" content="website">
   <meta property="og:title" content={fullTitle}>
   <meta property="og:description" content={description}>
@@ -41,15 +44,27 @@ const person = {
   <script is:inline>document.documentElement.classList.remove("no-js")</script>
 </head>
 <body>
-  <nav class:list={["nav", { solid: solidNav }]} id="nav" data-solid={solidNav ? "1" : ""}>
+  {intro && (
+    <div class="intro" id="intro" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><g>
+        <path class="d" d="M46,41 C36,22 13,17 9,30 C6,41 25,47 44,45 Z"/><path class="d" d="M54,41 C64,22 87,17 91,30 C94,41 75,47 56,45 Z"/>
+        <path class="d" d="M50,37 C58,37 61,51 58.5,64 C56.5,74 52.5,82 50,87 C47.5,82 43.5,74 41.5,64 C39,51 42,37 50,37Z"/>
+        <circle class="d" cx="50" cy="29" r="6"/><path class="d" d="M47.5,23.5 C45,16 41,12.5 36,12.5 M52.5,23.5 C55,16 59,12.5 64,12.5"/>
+      </g></svg>
+    </div>
+  )}
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cur" aria-hidden="true"></div><div class="cur-dot" aria-hidden="true"></div>
+
+  <nav class="nav" id="nav">
     <div class="wrap">
-      <a class="brand" href="/" aria-label={SITE.name}>
-        <img src="/logo-mark.svg" alt="" width="44" height="44">
-        <span><b>Nordic Energy</b><i>Connection</i></span>
+      <a class="brand" href={u("/")} aria-label={SITE.name}>
+        <img src={u("/logo-mark.svg")} alt="" width="40" height="40">
+        <span>Nordic Energy <i>Connection</i></span>
       </a>
       <div class="links">
-        <a href="/#about">About</a><a href="/#services">Services</a><a href="/#work">Work</a><a href="/posts/">Posts</a>
-        <a class="btn" href="/#contact">Get in touch</a>
+        <a class="l" href={u("/#about")}>About</a><a class="l" href={u("/#services")}>Services</a><a class="l" href={u("/#work")}>Work</a><a class="l" href={u("/posts/")}>Posts</a>
+        <a class="btn sm" href={u("/#contact")} data-magnetic>Get in touch <span class="ar" set:html={arrow + arrow} /></a>
       </div>
     </div>
   </nav>
@@ -58,16 +73,53 @@ const person = {
 
   <footer>
     <div class="wrap">
-      <span>© {new Date().getFullYear()} {SITE.name} · {SITE.person}</span>
-      <span><a href={SITE.linkedin}>LinkedIn</a> · <a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
+      <span>© {new Date().getFullYear()} {SITE.name}</span>
+      <span><a href={SITE.linkedin}>LinkedIn</a> &nbsp;·&nbsp; <a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
     </div>
   </footer>
 
   <script is:inline>
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
-    document.querySelectorAll(".rv").forEach(el => io.observe(el));
+  (() => {
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const html = document.documentElement;
+
+    // intro curtain: only on the first visit in a session
+    const intro = document.getElementById("intro");
+    let seen = false; try { seen = sessionStorage.getItem("nec-intro") === "1"; sessionStorage.setItem("nec-intro", "1"); } catch (e) {}
+    const start = () => html.classList.add("go");
+    if (intro && !seen && !reduce) { setTimeout(() => { intro.classList.add("up"); setTimeout(start, 250); }, 1350); setTimeout(() => intro.remove(), 2600); }
+    else { if (intro) intro.remove(); requestAnimationFrame(start); }
+
+    // reveal on scroll
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .14 });
+    document.querySelectorAll(".rv,.kicker").forEach(el => io.observe(el));
+
+    // nav shrinks; "night" falls when an ink section fills the middle of the screen
     const nav = document.getElementById("nav");
-    if (!nav.dataset.solid) { const f = () => nav.classList.toggle("solid", scrollY > 40); addEventListener("scroll", f, { passive: true }); f(); }
+    const inks = [...document.querySelectorAll("[data-tone=ink]")];
+    const onScroll = () => {
+      nav.classList.toggle("scrolled", scrollY > 30);
+      const mid = innerHeight * .5;
+      document.body.classList.toggle("night", inks.some(s => { const r = s.getBoundingClientRect(); return r.top < mid && r.bottom > mid; }));
+    };
+    addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+    // cursor + magnetic buttons (mouse only)
+    if (matchMedia("(hover:hover) and (pointer:fine)").matches && !reduce) {
+      const ring = document.querySelector(".cur"), dot = document.querySelector(".cur-dot");
+      let x = innerWidth / 2, y = innerHeight / 2, rx = x, ry = y;
+      addEventListener("pointermove", e => { document.body.classList.add("has-cur"); x = e.clientX; y = e.clientY; dot.style.transform = `translate(${x}px,${y}px)`; });
+      (function loop() { rx += (x - rx) * .18; ry += (y - ry) * .18; ring.style.transform = `translate(${rx}px,${ry}px)`; requestAnimationFrame(loop); })();
+      document.querySelectorAll("a,button,[data-hover]").forEach(el => {
+        el.addEventListener("pointerenter", () => ring.classList.add("big"));
+        el.addEventListener("pointerleave", () => ring.classList.remove("big"));
+      });
+      document.querySelectorAll("[data-magnetic]").forEach(el => {
+        el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); el.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px,${(e.clientY - r.top - r.height / 2) * .35}px)`; });
+        el.addEventListener("pointerleave", () => { el.style.transition = "transform .6s cubic-bezier(.22,.61,.36,1)"; el.style.transform = ""; setTimeout(() => el.style.transition = "", 600); });
+      });
+    }
+  })();
   </script>
 </body>
 </html>
