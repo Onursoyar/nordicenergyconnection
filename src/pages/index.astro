@@ -1,0 +1,142 @@
+---
+import { existsSync } from "node:fs";
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import { SITE, CASES, APPEARANCES } from "../data/site.js";
+
+// Her photo: put a file called karen.jpg in public/images/ and it appears automatically
+const hasPhoto = existsSync("public/images/karen.jpg");
+
+const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
+---
+<Base>
+  <!-- 1. HERO (the bee animation will live here later) -->
+  <header class="hero" id="top">
+    <img class="watermark" src="/logo-mark.svg" alt="">
+    <div class="wrap">
+      <h1 class="rv">Energy, security and the green transition. <span>Connected.</span></h1>
+      <p class="rv">{SITE.person} helps companies, organisations and networks understand and shape the energy landscape across the Nordics, the Baltic Sea region and the UK.</p>
+      <div class="ctas rv"><a class="btn" href="#contact">Book a conversation</a><a class="btn ghost" href="#work">See selected work</a></div>
+    </div>
+  </header>
+
+  <!-- 2. ABOUT -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="portrait rv">
+        {hasPhoto && <img src="/images/karen.jpg" alt={SITE.person}>}
+        <div class="cap"><b>{SITE.person}</b><small>{SITE.role}</small></div>
+      </div>
+      <div>
+        <h2 class="h2 rv">Strategic advisor, storyteller and facilitator.</h2>
+        <p class="lead rv">Karen Marie works where politics, markets and sustainability meet, and where communication, positioning and stakeholder engagement decide what moves. She works independently and internationally with clients who want to move the needle and communicate with purpose.</p>
+        <div class="facts rv">
+          <div><b>2016</b><span>Designing energy conferences since</span></div>
+          <div><b>3</b><span>Regions: Nordics, Baltics, UK</span></div>
+          <div><b>DA / EN</b><span>Moderation languages</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. SERVICES -->
+  <section class="dark" id="services">
+    <div class="wrap">
+      <h2 class="h2 rv">Three ways to work together.</h2>
+      <p class="lead rv">From the first analysis to the moment on stage.</p>
+      <div class="cards">
+        <article class="card rv">
+          <div class="n">01</div><h3>Strategic analysis and market insight</h3>
+          <p>Political and market analysis within energy and climate.</p>
+          <ul><li>Briefs and whitepapers</li><li>Scenario development</li><li>Policy and regulatory mapping</li></ul>
+          <div class="ex">Example: analysis of Sweden's nuclear policy for an international energy client.</div>
+        </article>
+        <article class="card rv">
+          <div class="n">02</div><h3>Stakeholder networks and facilitation</h3>
+          <p>Networks and partnerships that build trust and progress across sectors.</p>
+          <ul><li>Network and partnership design</li><li>Roundtables and workshops</li><li>Facilitation of complex collaborations</li></ul>
+          <div class="ex">Example: concept, format and launch of a new cross-sector stakeholder network.</div>
+        </article>
+        <article class="card rv">
+          <div class="n">03</div><h3>Conference concepts and moderation</h3>
+          <p>Events with purpose, energy and a strategic flow, not just another speaking slot.</p>
+          <ul><li>Narrative and programme design</li><li>Speaker briefing</li><li>Moderation in Danish and English</li></ul>
+          <div class="ex">Example: lead moderator and content designer for a high-level Nordic energy conference.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. FOCUS AREAS -->
+  <section id="focus">
+    <div class="wrap">
+      <h2 class="h2 rv">Focus areas.</h2>
+      <div class="chips rv">
+        <span class="g">Energy security</span><span>Nuclear energy</span><span>Offshore wind</span><span>Power-to-X</span>
+        <span>Industrial decarbonisation</span><span class="g">Defence and resilience</span><span>Bioeconomy</span><span>Nordic and Baltic cooperation</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. SELECTED WORK -->
+  <section class="sand" id="work">
+    <div class="wrap">
+      <h2 class="h2 rv">Selected work.</h2>
+      <div class="cases">
+        {CASES.map(c => (
+          <article class="case rv"><div class="who">{c.who}</div><h3>{c.title}</h3><p>{c.text}</p><span class="tag">{c.tag}</span></article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. LATEST POSTS (written in the admin page) -->
+  {posts.length > 0 && (
+    <section id="posts">
+      <div class="wrap">
+        <h2 class="h2 rv">Latest posts.</h2>
+        <div class="posts">
+          {posts.map(p => (
+            <a class="post rv" href={`/posts/${p.id}/`}>
+              <div class="img">{p.data.image && <img src={p.data.image} alt="" loading="lazy">}</div>
+              <div class="in"><time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time><h3>{p.data.title}</h3><p>{p.data.summary}</p></div>
+            </a>
+          ))}
+        </div>
+        <a class="btn ghost more rv" href="/posts/">All posts</a>
+      </div>
+    </section>
+  )}
+
+  <!-- 7. APPEARANCES -->
+  <section class="sand" id="appearances">
+    <div class="wrap">
+      <h2 class="h2 rv">Conferences, panels and moderation.</h2>
+      <div class="list">
+        {appearances.map(a => (
+          <div class="row rv"><div class="y">{a.year}</div><div class="t">{a.title}</div><div class="w">{a.where}</div><div class="r"><span>{a.role}</span></div></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. TESTIMONIAL -->
+  <section class="quote">
+    <div class="wrap">
+      <blockquote class="rv">"If you need to strengthen your business' or industry's collaborative advantage in this space, <span>you need to connect with Karen Marie Sandgren."</span></blockquote>
+      <cite class="rv">Gunnar P. Larsen, Managing Director, DK UK Association</cite>
+    </div>
+  </section>
+
+  <!-- 9. CONTACT -->
+  <section class="dark contact" id="contact">
+    <div class="wrap">
+      <h2 class="h2 rv">Let's talk about what you want to move.</h2>
+      <p class="lead rv">A short call is the easiest way to find out if and how Karen Marie can help.</p>
+      <div class="ctas rv"><a class="btn" href={`mailto:${SITE.email}`}>Email Karen Marie</a><a class="btn ghost" href={SITE.linkedin}>LinkedIn</a></div>
+      <div class="ways rv"><a href={`mailto:${SITE.email}`}>{SITE.email}</a><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></div>
+    </div>
+  </section>
+</Base>

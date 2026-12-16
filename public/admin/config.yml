@@ -1,0 +1,33 @@
+# Admin page for Nordic Energy Connection (Decap CMS)
+#
+# LOGIN: the "backend" block below is a placeholder.
+# When the site is in DecapBridge, replace the whole backend block
+# with the one DecapBridge shows you for this site.
+backend:
+  name: github
+  repo: Onursoyar/nordicenergyconnection
+  branch: main
+
+site_url: https://www.nordicenergyconnection.com
+display_url: https://www.nordicenergyconnection.com
+logo_url: /logo-mark.svg
+
+media_folder: public/images/uploads
+public_folder: /images/uploads
+
+collections:
+  - name: posts
+    label: Posts
+    label_singular: Post
+    description: "Write a new post. Click Publish when it's ready. It is live within a minute or two."
+    folder: src/content/posts
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    sortable_fields: [date, title]
+    fields:
+      - { label: "Title", name: title, widget: string }
+      - { label: "Date", name: date, widget: datetime, date_format: "D MMMM YYYY", time_format: false, format: "YYYY-MM-DD" }
+      - { label: "Short summary (shown on the front page and in Google)", name: summary, widget: text }
+      - { label: "Image (optional)", name: image, widget: image, required: false }
+      - { label: "Link to the LinkedIn post (optional)", name: linkedin, widget: string, required: false, hint: "Open the post on LinkedIn, click the three dots, choose 'Copy link to post' and paste it here." }
+      - { label: "Text", name: body, widget: markdown, buttons: [bold, italic, link, heading-two, bulleted-list, numbered-list, quote], editor_components: [image] }
