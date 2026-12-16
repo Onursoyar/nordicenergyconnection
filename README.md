@@ -1,6 +1,6 @@
 # Nordic Energy Connection
 
-Website for Karen Marie Sandgren. Built with Astro, admin page with Decap CMS.
+. Built with Astro, admin page with Decap CMS.
 
 ## Where things are
 
