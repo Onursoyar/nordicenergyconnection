@@ -149,3 +149,11 @@ footer a:hover{color:var(--gold)}
 .rv.in{opacity:1;transform:none}
 .no-js .rv{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* the bee lands on this */
+.landing-logo{width:150px;height:150px;margin:0 auto 34px}
+.contact{min-height:calc(100vh - 90px);display:flex;align-items:center}
+.contact .wrap{width:100%}
+.contact{padding:110px 0 50px}
+.contact .landing-logo{width:110px;height:110px;margin-bottom:22px}
+.contact .ways{margin-top:34px}

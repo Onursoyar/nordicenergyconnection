@@ -1,0 +1,241 @@
+---
+// 3D bee that flies between sections as you scroll and lands on the logo
+// in the contact section. Adapted from the "Melli" scroll-bee idea.
+// Each section that the bee visits has data-bee="x,y,size,yaw,pitch,roll"
+// (x and y from -1 to 1 across the screen). The last stop is the logo.
+---
+<canvas id="bee" aria-hidden="true"></canvas>
+
+<style>
+  #bee{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;opacity:0;transition:opacity 1.2s ease}
+  #bee.ready{opacity:1}
+</style>
+
+<script>
+import * as THREE from "three";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+
+// Bee body model (from the Melli prompt). If it can't load, a bee is built in code instead.
+const BEE_GLB = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261017_132918_e8364d8f-7df2-4788-a725-dec28ec19af8.glb";
+
+const canvas = document.getElementById("bee") as HTMLCanvasElement;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 10);
+
+scene.add(new THREE.HemisphereLight(0xfff4dc, 0x1f3a2e, 1.3));
+const key = new THREE.DirectionalLight(0xffe6b8, 2.6); key.position.set(3, 5, 6); scene.add(key);
+const rim = new THREE.DirectionalLight(0xc9a24a, 2.0); rim.position.set(-5, 2, -4); scene.add(rim);
+
+// scene > flight (position, scale, yaw) > beeRoot (roll, pitch) > holder (model) + wings
+const flight = new THREE.Group(); scene.add(flight);
+const beeRoot = new THREE.Group(); flight.add(beeRoot);
+const holder = new THREE.Group(); beeRoot.add(holder);
+
+/* ---------- wings (drawn in code: veined, glassy) ---------- */
+function wingTexture() {
+  const c = document.createElement("canvas"); c.width = 1024; c.height = 576;
+  const x = c.getContext("2d")!;
+  const shape = new Path2D("M20 300 C120 140 460 70 760 110 C930 135 1010 230 990 310 C965 420 760 470 520 440 C300 415 120 380 20 300 Z");
+  const g = x.createLinearGradient(0, 0, 1024, 576);
+  g.addColorStop(0, "rgba(255,248,230,.55)"); g.addColorStop(.45, "rgba(220,235,255,.35)");
+  g.addColorStop(.75, "rgba(255,225,200,.30)"); g.addColorStop(1, "rgba(235,255,240,.38)");
+  x.fillStyle = g; x.fill(shape);
+  x.save(); x.clip(shape);
+  x.strokeStyle = "rgba(60,45,25,.75)"; x.lineCap = "round";
+  const vein = (d: string, w: number) => { x.lineWidth = w; x.stroke(new Path2D(d)); };
+  vein("M20 300 C250 250 520 200 980 250", 7);
+  vein("M20 300 C260 330 520 360 900 380", 5);
+  vein("M200 270 C330 180 480 140 640 120", 4);
+  vein("M380 230 C440 300 470 360 480 430", 3.5);
+  vein("M600 215 C640 280 660 350 650 445", 3.5);
+  vein("M780 230 C820 290 840 340 830 410", 3);
+  vein("M480 210 C560 170 650 150 760 112", 3);
+  x.restore();
+  x.lineWidth = 5; x.strokeStyle = "rgba(60,45,25,.85)"; x.stroke(shape);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+const wingMap = wingTexture();
+const flaps: { g: THREE.Group; phase: number; mat: THREE.MeshBasicMaterial; op: number }[] = [];
+function wingGeo(span: number) {
+  const g = new THREE.PlaneGeometry(span, span * 9 / 16);
+  g.translate(span / 2 - span * .03, 0, 0); g.rotateX(-Math.PI / 2); g.rotateY(-Math.PI / 2);
+  return g;
+}
+function buildWings(anchor: THREE.Vector3) {
+  const defs = [{ span: .72, sweep: -.42, phase: 0, lift: .02 }, { span: .52, sweep: -.95, phase: -.5, lift: -.01 }];
+  for (const side of [1, -1]) {
+    const sideG = new THREE.Group(); sideG.position.copy(anchor); sideG.scale.z = side; beeRoot.add(sideG);
+    for (const w of defs) {
+      const sweep = new THREE.Group(); sweep.rotation.y = w.sweep; sweep.position.y = w.lift; sideG.add(sweep);
+      for (const [off, op] of [[0, .95], [.55, .28], [-.55, .28]]) {
+        const flap = new THREE.Group(); sweep.add(flap);
+        const mat = new THREE.MeshBasicMaterial({ map: wingMap, transparent: true, opacity: op, side: THREE.DoubleSide, depthWrite: false });
+        flap.add(new THREE.Mesh(wingGeo(w.span), mat));
+        flaps.push({ g: flap, phase: w.phase + off, mat, op });
+      }
+    }
+  }
+}
+
+/* ---------- body: model, or a bee built in code ---------- */
+function stripeTexture() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 64;
+  const x = c.getContext("2d")!;
+  const bands = ["#d6a43c", "#1a1410", "#e0b04a", "#1a1410", "#d9a842", "#1a1410", "#2a1f14"];
+  bands.forEach((col, i) => { x.fillStyle = col; x.fillRect(i * 512 / bands.length, 0, 512 / bands.length + 1, 64); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function codeBee() {
+  const g = new THREE.Group();
+  const fuzz = (color: string) => new THREE.MeshPhysicalMaterial({ color, roughness: .85, sheen: 1, sheenRoughness: .6, sheenColor: new THREE.Color("#f3d58a") });
+  const abd = new THREE.Mesh(new THREE.SphereGeometry(.5, 48, 32), new THREE.MeshPhysicalMaterial({ map: stripeTexture(), roughness: .7, sheen: .8, sheenColor: new THREE.Color("#f6dc96") }));
+  abd.scale.set(.62, .38, .38); abd.rotation.z = Math.PI / 2; abd.rotation.y = Math.PI; abd.position.x = -.2; g.add(abd);
+  const thorax = new THREE.Mesh(new THREE.SphereGeometry(.2, 40, 28), fuzz("#c9963a")); thorax.position.set(.16, .02, 0); g.add(thorax);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.13, 32, 24), new THREE.MeshPhysicalMaterial({ color: "#16110c", roughness: .45, clearcoat: .6 }));
+  head.position.set(.38, 0, 0); g.add(head);
+  for (const s of [1, -1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(.07, 24, 16), new THREE.MeshPhysicalMaterial({ color: "#0b0a08", roughness: .15, clearcoat: 1 }));
+    eye.scale.set(.7, 1, .7); eye.position.set(.42, .03, .08 * s); g.add(eye);
+    const ant = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(.46, .07, .04 * s), new THREE.Vector3(.56, .2, .09 * s), new THREE.Vector3(.66, .22, .13 * s)]), 12, .008, 6), new THREE.MeshStandardMaterial({ color: "#16110c" }));
+    g.add(ant);
+    for (const lx of [.08, .2, .3]) {
+      const leg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(lx, -.1, .06 * s), new THREE.Vector3(lx - .05, -.24, .2 * s), new THREE.Vector3(lx - .12, -.34, .24 * s)]), 10, .012, 6), new THREE.MeshStandardMaterial({ color: "#1d150e", roughness: .8 }));
+      g.add(leg);
+    }
+  }
+  return g;
+}
+function normalise(model: THREE.Object3D) {
+  holder.add(model);
+  let box = new THREE.Box3().setFromObject(holder);
+  const size = box.getSize(new THREE.Vector3());
+  model.scale.multiplyScalar(1 / Math.max(size.x, size.y, size.z));
+  box = new THREE.Box3().setFromObject(holder);
+  model.position.sub(box.getCenter(new THREE.Vector3()));
+  box = new THREE.Box3().setFromObject(holder);
+  buildWings(new THREE.Vector3(box.min.x + (box.max.x - box.min.x) * .66, box.max.y * .86, (box.max.z - box.min.z) * .05));
+}
+let ready = false;
+function onReady() { ready = true; canvas.classList.add("ready"); }
+let settled = false;
+const fallback = () => { if (settled) return; settled = true; normalise(codeBee()); onReady(); };
+const timer = setTimeout(fallback, 9000);
+new GLTFLoader().load(BEE_GLB, gltf => {
+  if (settled) return; settled = true; clearTimeout(timer);
+  const m = gltf.scene;
+  m.traverse((o: any) => { if (o.isMesh) { o.frustumCulled = false; if (o.material) o.material.envMapIntensity = .7; } });
+  m.rotation.set(0, Math.PI / 2, 0); // head from +Z to +X
+  normalise(m); onReady();
+}, undefined, () => { clearTimeout(timer); fallback(); });
+
+/* ---------- where the bee goes ---------- */
+type Stop = { el: HTMLElement; x: number; y: number; s: number; yaw: number; pitch: number; roll: number; anchor?: HTMLElement };
+const mobile = () => innerWidth < 760;
+function readStops(): Stop[] {
+  return [...document.querySelectorAll<HTMLElement>("[data-bee]")].map(el => {
+    const v = ((mobile() && el.dataset.beeMobile) || el.dataset.bee)!.split(",").map(Number);
+    const anchor = el.dataset.beeAnchor ? document.querySelector<HTMLElement>(el.dataset.beeAnchor) ?? undefined : undefined;
+    return { el, x: v[0], y: v[1], s: v[2], yaw: v[3], pitch: v[4] ?? 0, roll: v[5] ?? 0, anchor };
+  });
+}
+let stops = readStops();
+
+const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const lerpAngle = (a: number, b: number, t: number) => a + ((((b - a + 540) % 360) - 180) * t);
+
+function halfSizes() { const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z; return { halfH, halfW: halfH * camera.aspect }; }
+
+// the anchor stop: sit right on top of the element (the logo)
+function resolve(st: Stop) {
+  if (!st.anchor) return st;
+  const r = st.anchor.getBoundingClientRect();
+  const nx = ((r.left + r.width / 2) / innerWidth) * 2 - 1;
+  const ny = -(((r.top + r.height * .28) / innerHeight) * 2 - 1);
+  const s = (r.height * .95 / innerHeight) / .30;
+  return { ...st, x: nx, y: ny, s };
+}
+
+function target() {
+  const mid = scrollY + innerHeight * .5;
+  // each stop is "reached" when the middle of its section is in the middle of the screen
+  const maxMid = document.documentElement.scrollHeight - innerHeight * .5 - 2;
+  const tops = stops.map(s => Math.min(s.el.getBoundingClientRect().top + scrollY + s.el.offsetHeight * .5, maxMid));
+  let i = 0;
+  while (i < stops.length - 2 && mid >= tops[i + 1]) i++;
+  const span = Math.max(1, tops[i + 1] - tops[i]);
+  const f = clamp((mid - tops[i]) / span, 0, 1);
+  const t = ease(clamp((f - .2) / .6, 0, 1));    // hold at each stop, fly in between
+  const A = resolve(stops[i]), B = resolve(stops[i + 1]);
+  const arc = Math.sin(t * Math.PI);
+  const last = i === stops.length - 2;
+  return {
+    x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t) - arc * .22,
+    s: lerp(A.s, B.s, t) * (1 + arc * .12),
+    yaw: lerpAngle(A.yaw, B.yaw, t), pitch: lerp(A.pitch, B.pitch, t), roll: lerp(A.roll, B.roll, t),
+    moving: arc, landed: last ? clamp((t - .9) / .1, 0, 1) : 0
+  };
+}
+
+/* ---------- loop ---------- */
+const cur = { x: 0, y: 0, s: 1, yaw: 150, pitch: 0, roll: 0, landed: 0 };
+let first = true, lastX = 0, lastY = 0;
+const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+addEventListener("pointermove", e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); });
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); stops = readStops(); }
+addEventListener("resize", resize); resize();
+
+const clock = new THREE.Clock();
+function frame() {
+  requestAnimationFrame(frame);
+  if (!ready) return;
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  const tg = target();
+  if (first || reduce) { Object.assign(cur, tg); first = false; }
+  const k = 1 - Math.exp(-dt * 3.2), ky = 1 - Math.exp(-dt * 2.6);
+  cur.x = lerp(cur.x, tg.x, k); cur.y = lerp(cur.y, tg.y, k); cur.s = lerp(cur.s, tg.s, k);
+  cur.pitch = lerp(cur.pitch, tg.pitch, k); cur.roll = lerp(cur.roll, tg.roll, k);
+  cur.yaw = lerpAngle(cur.yaw, tg.yaw, ky); cur.landed = lerp(cur.landed, tg.landed, k);
+  const vx = (cur.x - lastX) / dt, vy = (cur.y - lastY) / dt; lastX = cur.x; lastY = cur.y;
+
+  const km = 1 - Math.exp(-dt * 2);
+  mouse.sx = lerp(mouse.sx, mouse.x, km); mouse.sy = lerp(mouse.sy, mouse.y, km);
+  const free = 1 - cur.landed; // once it has landed it sits still
+  const { halfH, halfW } = halfSizes();
+  const hover = (Math.sin(t * 2.1) * .045 + Math.sin(t * 3.7) * .015) * free;
+  flight.position.set(
+    cur.x * halfW + (Math.sin(t * 1.3) * .04 + mouse.sx * .12) * free,
+    cur.y * halfH + hover * halfH * .5 + mouse.sy * .08 * free,
+    Math.sin(t * .9) * .15 * free);
+  flight.scale.setScalar(halfH * 2 * .30 * cur.s);
+  flight.rotation.set(0, -THREE.MathUtils.degToRad(cur.yaw + mouse.sx * 12 * free), 0);
+  const pitch = cur.pitch - clamp(vy * 22, -28, 28) * free + Math.sin(t * 2.1 + 1) * 3 * free + mouse.sy * 6 * free;
+  const roll = cur.roll + clamp(vx * 18, -30, 30) * free + Math.sin(t * 1.7) * 4 * free;
+  beeRoot.rotation.set(THREE.MathUtils.degToRad(roll), 0, THREE.MathUtils.degToRad(pitch), "YZX");
+
+  // wing beat; on the logo the wings fold back and rest
+  const freq = Math.PI * 2 * (17 + tg.moving * 5);
+  for (const f of flaps) {
+    const a = reduce ? 0 : Math.sin(t * freq + f.phase) * free;
+    f.g.rotation.x = lerp(-.25, -.05, cur.landed) + a * .95;
+    f.g.rotation.y = a * .18 + cur.landed * .5;
+    // the faint motion-blur copies fade out when the bee lands
+    if (f.op < .5) f.mat.opacity = f.op * free;
+  }
+  renderer.render(scene, camera);
+}
+frame();
+</script>

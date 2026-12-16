@@ -2,6 +2,7 @@
 import { existsSync } from "node:fs";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
+import Bee from "../components/Bee.astro";
 import { SITE, CASES, APPEARANCES } from "../data/site.js";
 
 // Her photo: put a file called karen.jpg in public/images/ and it appears automatically
@@ -12,8 +13,9 @@ const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: 
 const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
 ---
 <Base>
+  <Bee />
   <!-- 1. HERO (the bee animation will live here later) -->
-  <header class="hero" id="top">
+  <header class="hero" id="top" data-bee="0.62,-0.05,1.0,150,6,-4" data-bee-mobile="0.45,-0.62,0.55,150,6,-4">
     <img class="watermark" src="/logo-mark.svg" alt="">
     <div class="wrap">
       <h1 class="rv">Energy, security and the green transition. <span>Connected.</span></h1>
@@ -23,7 +25,7 @@ const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
   </header>
 
   <!-- 2. ABOUT -->
-  <section id="about">
+  <section id="about" data-bee="-0.22,0.72,0.5,125,10,6" data-bee-mobile="0.6,0.78,0.4,125,10,6">
     <div class="wrap about-grid">
       <div class="portrait rv">
         {hasPhoto && <img src="/images/karen.jpg" alt={SITE.person}>}
@@ -42,7 +44,7 @@ const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
   </section>
 
   <!-- 3. SERVICES -->
-  <section class="dark" id="services">
+  <section class="dark" id="services" data-bee="0.72,0.66,0.62,40,-6,-8" data-bee-mobile="0.6,0.78,0.4,40,-6,-8">
     <div class="wrap">
       <h2 class="h2 rv">Three ways to work together.</h2>
       <p class="lead rv">From the first analysis to the moment on stage.</p>
@@ -81,7 +83,7 @@ const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
   </section>
 
   <!-- 5. SELECTED WORK -->
-  <section class="sand" id="work">
+  <section class="sand" id="work" data-bee="0.74,0.66,0.6,160,8,4" data-bee-mobile="0.6,0.78,0.4,160,8,4">
     <div class="wrap">
       <h2 class="h2 rv">Selected work.</h2>
       <div class="cases">
@@ -123,7 +125,7 @@ const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
   </section>
 
   <!-- 8. TESTIMONIAL -->
-  <section class="quote">
+  <section class="quote" data-bee="0.66,-0.1,0.7,120,4,0" data-bee-mobile="0.6,0.78,0.4,120,4,0">
     <div class="wrap">
       <blockquote class="rv">"If you need to strengthen your business' or industry's collaborative advantage in this space, <span>you need to connect with Karen Marie Sandgren."</span></blockquote>
       <cite class="rv">Gunnar P. Larsen, Managing Director, DK UK Association</cite>
@@ -131,8 +133,9 @@ const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
   </section>
 
   <!-- 9. CONTACT -->
-  <section class="dark contact" id="contact">
+  <section class="dark contact" id="contact" data-bee="0,0,1,90,25,0" data-bee-anchor="#landing-logo">
     <div class="wrap">
+      <img id="landing-logo" class="landing-logo" src="/logo-mark.svg" alt="" width="110" height="110">
       <h2 class="h2 rv">Let's talk about what you want to move.</h2>
       <p class="lead rv">A short call is the easiest way to find out if and how Karen Marie can help.</p>
       <div class="ctas rv"><a class="btn" href={`mailto:${SITE.email}`}>Email Karen Marie</a><a class="btn ghost" href={SITE.linkedin}>LinkedIn</a></div>
