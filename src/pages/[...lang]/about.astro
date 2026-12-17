@@ -22,7 +22,7 @@ const appearances = [...t.APPEARANCES].sort((x, y) => y.year - x.year);
               {photo ? <img src={u(`/images/${photo}`)} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
             </div>
           </div>
-          <div class="name rv">{SITE.person}<small>{a.role}</small></div>
+          <div class="name rv">{SITE.person}<small>{a.role[0]}</small><small>{a.role[1]}</small></div>
         </div>
         <div>
           <p class="lead rv" style="margin-top:0">{a.p1}</p>

@@ -37,7 +37,7 @@ const en = {
   },
   about: {
     h1: ["Strategic advisor,", "storyteller and", "facilitator."],
-    role: "Founder and strategic advisor, Nordic Energy Connection. Based in Stockholm.",
+    role: ["Founder and strategic advisor", "Nordic Energy Connection"],
     p1: "Karen Marie works where politics, markets and sustainability meet, and where communication, positioning and stakeholder engagement decide what actually moves.",
     p2: "From her base in Stockholm she works independently and internationally with clients who want to move the needle and communicate with purpose, from the first analysis to the moment on stage.",
     facts: ["Designing high-level energy conferences since", "Regions: the Nordics, the Baltics and the UK", "Moderation in Danish and English"],
@@ -117,7 +117,7 @@ const sv = {
   },
   about: {
     h1: ["Strategisk rådgivare,", "berättare och", "samtalsledare."],
-    role: "Grundare och strategisk rådgivare, Nordic Energy Connection. Baserad i Stockholm.",
+    role: ["Grundare och strategisk rådgivare", "Nordic Energy Connection"],
     p1: "Karen Marie arbetar där politik, marknad och hållbarhet möts, och där kommunikation, positionering och intressentarbete avgör vad som faktiskt rör sig.",
     p2: "Från sin bas i Stockholm arbetar hon självständigt och internationellt med kunder som vill göra skillnad och kommunicera med ett tydligt syfte, från den första analysen till ögonblicket på scenen.",
     facts: ["Har utformat energikonferenser på hög nivå sedan", "Regioner: Norden, Baltikum och Storbritannien", "Moderering på danska och engelska"],
@@ -197,7 +197,7 @@ const da = {
   },
   about: {
     h1: ["Strategisk rådgiver,", "fortæller og", "facilitator."],
-    role: "Stifter og strategisk rådgiver, Nordic Energy Connection. Base i Stockholm.",
+    role: ["Stifter og strategisk rådgiver", "Nordic Energy Connection"],
     p1: "Karen Marie arbejder der, hvor politik, marked og bæredygtighed mødes, og hvor kommunikation, positionering og interessentarbejde afgør, hvad der rent faktisk rykker sig.",
     p2: "Fra sin base i Stockholm arbejder hun selvstændigt og internationalt med kunder, der vil gøre en forskel og kommunikere med et klart formål, fra den første analyse til øjeblikket på scenen.",
     facts: ["Har udviklet energikonferencer på højt niveau siden", "Regioner: Norden, Baltikum og Storbritannien", "Moderation på dansk og engelsk"],

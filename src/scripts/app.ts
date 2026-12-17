@@ -35,6 +35,8 @@ function beeHover(e: PointerEvent) {
 }
 
 export function boot() {
+  document.addEventListener("click", e => { const d = document.querySelector<HTMLDetailsElement>(".langs"); if (d?.open && !d.contains(e.target as Node)) d.open = false; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.querySelector<HTMLDetailsElement>(".langs"); if (d) d.open = false; } });
   addEventListener("pointerdown", beeTap, { passive: true });
   addEventListener("pointermove", beeHover, { passive: true });
   document.addEventListener("astro:page-load", page);

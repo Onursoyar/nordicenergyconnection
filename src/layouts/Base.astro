@@ -88,25 +88,23 @@ const mobileTabs = [
       </nav>
       <a class="cta-top" href={u(lp(lang, "/contact/"))} data-tab="contact">{t.nav.cta}</a>
       {alt.length > 0 && (
-        <nav class="langs" aria-label={t.nav.lang}>
-          {alt.map(a => <a href={a.href} hreflang={a.l} lang={a.l} class:list={{ on: a.l === lang }} aria-current={a.l === lang ? "true" : undefined} title={LANG_NAMES[a.l]} data-astro-reload>{a.l.toUpperCase()}</a>)}
-        </nav>
+        <details class="langs">
+          <summary aria-label={t.nav.lang}>{lang.toUpperCase()}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" /></svg></summary>
+          <div class="lang-menu" role="menu">
+            {alt.map(a => <a role="menuitem" href={a.href} hreflang={a.l} lang={a.l} class:list={{ on: a.l === lang }} aria-current={a.l === lang ? "true" : undefined} data-astro-reload><span>{LANG_NAMES[a.l]}</span><b>{a.l.toUpperCase()}</b></a>)}
+          </div>
+        </details>
       )}
     </div>
   </header>
 
   <main id="main">
     <slot />
-    <footer class="foot">
-      <div class="wrap">
-        <a class="fb" href={u(lp(lang, "/"))}><img src={u("/logo-mark.svg")} alt="" width="34" height="34">Nordic Energy Connection</a>
-        <nav aria-label="Footer">
-          {tabs.map(x => <a href={u(x.href)}>{x.label}</a>)}<a href={u("/posts/")}>{t.nav.notes}</a>
-          <a href={u(lp(lang, "/contact/"))}>{t.nav.contact}</a><a href={SITE.linkedin}>LinkedIn</a>
-        </nav>
-        <small>© {new Date().getFullYear()} {t.footer.rights}</small>
-      </div>
-    </footer>
+    {page !== "contact" && page !== "home" && (
+      <footer class="foot">
+        <a class="btn solid" href={u(lp(lang, "/contact/"))}>{t.nav.cta}</a>
+      </footer>
+    )}
   </main>
 
   <nav class="tabbar" aria-label="Tabs" transition:persist="tabbar">
