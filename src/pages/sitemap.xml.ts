@@ -6,8 +6,7 @@ import { u } from "../lib/url.js";
 export const GET: APIRoute = async ({ site }) => {
   const posts = await getCollection("posts");
   const urls = [
-    { loc: "/", lastmod: undefined },
-    { loc: "/posts/", lastmod: undefined },
+    ...["/", "/about/", "/services/", "/work/", "/posts/", "/contact/"].map(loc => ({ loc, lastmod: undefined as string | undefined })),
     ...posts.map(p => ({ loc: `/posts/${p.id}/`, lastmod: p.data.date.toISOString().slice(0, 10) })),
   ];
   const body = `<?xml version="1.0" encoding="UTF-8"?>

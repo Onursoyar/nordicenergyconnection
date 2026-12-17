@@ -46,12 +46,13 @@ const links = [
   { id: "dk", from: "copenhagen", to: "copenhagen", title: "Copenhagen", text: "Outreach for the SteelZero launch summit with the Climate Group." },
 ];
 const r = (n: number) => Math.round(n * 10) / 10;
+// all dots as two paths (one for her region, one for the neighbours): far lighter than thousands of circles
+const dotPath = (f: boolean) => dots.filter(d => d.f === f).map(d => `M${d.x} ${d.y}h0`).join("");
 ---
 <div class="nmap">
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Map of the Nordics, the Baltic Sea region and the UK with the places Karen Marie has worked">
-    <g class="dots">
-      {dots.map(d => <circle cx={d.x} cy={d.y} r={d.f ? 2.1 : 1.4} class={d.f ? "f" : ""} />)}
-    </g>
+    <path class="dots" d={dotPath(false)} />
+    <path class="dots f" d={dotPath(true)} />
     <g class="arcs">
       {links.filter(l => l.from !== l.to).map(l => <path class={`arc arc-${l.id}`} d={arc(cities[l.from as keyof typeof cities].p, cities[l.to as keyof typeof cities].p)} pathLength="1" />)}
     </g>
@@ -66,7 +67,7 @@ const r = (n: number) => Math.round(n * 10) / 10;
   </svg>
   <div class="nmap-list">
     {links.map(l => (
-      <div class="nmap-item rv" data-link={l.id} data-hover>
+      <div class="nmap-item rv" data-link={l.id}>
         <h3>{l.title}</h3><p>{l.text}</p>
       </div>
     ))}
@@ -76,8 +77,8 @@ const r = (n: number) => Math.round(n * 10) / 10;
 <style>
   .nmap{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(30px,5vw,80px);align-items:center;margin-top:50px}
   .nmap svg{width:100%;height:auto;overflow:visible}
-  .dots circle{fill:var(--fg);opacity:.16;transition:fill 1.1s}
-  .dots circle.f{opacity:.5}
+  .dots{fill:none;stroke:var(--fg);stroke-linecap:round;stroke-width:2.8;opacity:.16}
+  .dots.f{stroke-width:4.2;opacity:.5}
   .arc{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s cubic-bezier(.22,.61,.36,1),stroke-width .4s}
   .nmap.in .arc{stroke-dashoffset:0}
   .nmap.in .arc-se{transition-delay:.5s}
@@ -97,14 +98,3 @@ const r = (n: number) => Math.round(n * 10) / 10;
   .nmap.hl-uk .arc-uk,.nmap.hl-se .arc-se{stroke-width:5}
   @media(max-width:900px){.nmap{grid-template-columns:1fr}}
 </style>
-
-<script is:inline>
-(() => {
-  const m = document.querySelector(".nmap");
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { m.classList.add("in"); o.disconnect(); } }, { threshold: .3 }).observe(m);
-  m.querySelectorAll("[data-link]").forEach(it => {
-    it.addEventListener("pointerenter", () => m.classList.add("hl-" + it.dataset.link));
-    it.addEventListener("pointerleave", () => m.classList.remove("hl-" + it.dataset.link));
-  });
-})();
-</script>

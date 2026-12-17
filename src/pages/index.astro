@@ -1,43 +1,16 @@
 ---
-import { existsSync } from "node:fs";
 import { getCollection } from "astro:content";
 import Base from "../layouts/Base.astro";
-import Bee from "../components/Bee.astro";
-import GlassHex from "../components/GlassHex.astro";
-import NordicMap from "../components/NordicMap.astro";
-import { SITE, CASES, APPEARANCES } from "../data/site.js";
+import { SITE } from "../data/site.js";
 import { u } from "../lib/url.js";
-
-// Her photo: put karen.jpg in public/images/ and it appears automatically
-const hasPhoto = existsSync("public/images/karen.jpg");
-const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()).slice(0, 3);
+const latest = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())[0];
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
-const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
-const arrow = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h11M9 4l4 4-4 4"/></svg>`;
-const ar = arrow + arrow;
-
-const services = [
-  { title: "Strategic analysis and market insight", text: "Political and market analysis within energy and climate, for organisations that need to understand a market before they move into it.", items: ["Briefs and whitepapers", "Scenario development", "Policy and regulatory mapping"], ex: "Analysis of Sweden's nuclear policy for an international energy client." },
-  { title: "Stakeholder networks and facilitation", text: "Networks and partnerships that build trust and real progress between public and private actors.", items: ["Network and partnership design", "Roundtables and workshops", "Facilitation of complex collaborations"], ex: "Concept, format and launch of a new cross-sector stakeholder network." },
-  { title: "Conference concepts and moderation", text: "Events with purpose, energy and a strategic flow. Not just another speaking slot.", items: ["Narrative and programme design", "Speaker briefing", "Moderation in Danish and English"], ex: "Lead moderator and content designer for a high-level Nordic energy conference." },
-];
-const facing = [
-  { q: "We're entering a new market", service: "Strategic analysis and market insight", how: "A clear picture of the policy targets, the rules and the people who decide, before you commit.", case: "Stakeholder analysis and roadmap for Copenhagen Atomics entering the Swedish nuclear market." },
-  { q: "We need the right people on board", service: "Stakeholder networks and facilitation", how: "The right people around the table, and a format that turns meetings into progress.", case: "Engaging key Nordic climate and industry stakeholders for the SteelZero launch with the Climate Group." },
-  { q: "We're planning a conference", service: "Conference concepts and moderation", how: "A programme with a point, briefed speakers and a moderator who keeps the energy up, in Danish or English.", case: "Steering Committee Chair for the DK UK Association's energy conferences in 2016, 2018 and 2023." },
-];
-const topics = ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Defence and resilience", "Industrial decarbonisation", "Bioeconomy", "Nordic and Baltic cooperation"];
-
-const quoteA = "If you need to strengthen your business' or industry's collaborative advantage in this space,";
-const quoteB = "you need to connect with Karen Marie Sandgren.";
+const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
 ---
-<Base>
-  <Bee />
-  <svg class="thread" id="thread" aria-hidden="true"><path id="threadPath" d="" /></svg>
-
-  <!-- 1. HERO -->
-  <header class="hero" id="top" data-bee="0.5,0.42,0.6,150,6,-4" data-bee-mobile="0.5,0.55,0.5,150,6,-4" data-thread="0.93">
-    <GlassHex />
+<Base page="home">
+  <header class="hero" data-bee="0.46,0.38,0.62,150,6,-4" data-bee-mobile="0.66,0.66,0.3,150,6,-4">
+    <div class="glow" aria-hidden="true"></div>
+    <canvas id="glasshex" aria-hidden="true"></canvas>
     <canvas class="pollen" id="pollen" aria-hidden="true"></canvas>
     <div class="wrap">
       <h1>
@@ -46,259 +19,29 @@ const quoteB = "you need to connect with Karen Marie Sandgren.";
         <span class="line"><span><em>connected.</em></span></span>
       </h1>
       <div class="hero-foot rv">
-        <p>{SITE.person} helps companies, organisations and networks understand and shape the energy landscape, from first analysis to the moment on stage.</p>
-        <div class="where">The Nordics, the Baltic Sea region <span>and the UK</span></div>
+        <p>{SITE.person} helps companies, organisations and networks understand and shape the energy landscape across the Nordics, the Baltic Sea region and the UK.</p>
         <div class="ctas">
-          <a class="btn gold" href="#contact">Book a conversation <span class="ar" set:html={ar} /></a>
+          <a class="btn gold" href={u("/contact/")}>Book a conversation <Fragment set:html={ar} /></a>
+          <a class="btn" href={u("/work/")}>See her work</a>
         </div>
       </div>
     </div>
-    <div class="scrollcue" aria-hidden="true"></div>
   </header>
 
-  <!-- 2. ABOUT -->
-  <section id="about" data-bee="-0.12,0.74,0.48,125,10,6" data-bee-mobile="0.6,0.8,0.36,125,10,6" data-thread="0.035">
+  <section class="sec" data-bee="0.82,0.72,0.42,125,10,6" data-bee-mobile="0.62,0.84,0.32,125,10,6">
     <div class="wrap">
-      <div class="kicker"><b>01</b><span></span></div>
-      <div class="about">
-        <div class="rv">
-          <div class="frame">
-            <div class="photo">
-              {hasPhoto ? <img src={u("/images/karen.jpg")} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
-            </div>
-          </div>
-          <div class="name">{SITE.person}<small>{SITE.role}, Nordic Energy Connection</small></div>
-        </div>
-        <div>
-          <h2 class="h2 rv">Strategic advisor, storyteller and <em>facilitator.</em></h2>
-          <p class="lead rv">Karen Marie works where politics, markets and sustainability meet, and where communication, positioning and stakeholder engagement decide what actually moves. She works independently and internationally with clients who want to move the needle and communicate with purpose.</p>
-          <div class="facts rv">
-            <div><b data-count="2016">2016</b><span>Designing high-level energy conferences since</span></div>
-            <div><b data-count="3">3</b><span>Regions: the Nordics, the Baltics and the UK</span></div>
-            <div><b>DA·EN</b><span>Moderation in Danish and English</span></div>
-          </div>
-        </div>
+      <div class="tiles">
+        <a class="tile rv" href={u("/about/")}><span class="n">01</span><span class="go-ar" set:html={ar} /><h3>Who she is</h3><p>Strategic advisor, storyteller and facilitator.</p></a>
+        <a class="tile dark rv" href={u("/services/")}><span class="n">02</span><span class="go-ar" set:html={ar} /><h3>How she helps</h3><p>Analysis, stakeholders and conferences.</p></a>
+        <a class="tile rv" href={u("/work/")}><span class="n">03</span><span class="go-ar" set:html={ar} /><h3>Where she works</h3><p>The Nordics, the Baltics and the UK.</p></a>
       </div>
+      {latest && (
+        <a class="note-strip rv" href={u(`/posts/${latest.id}/`)}>
+          <time datetime={latest.data.date.toISOString()}>{fmt(latest.data.date)}</time>
+          <b>{latest.data.title}</b>
+          <span class="go-ar" style="position:static" set:html={ar} />
+        </a>
+      )}
     </div>
   </section>
-
-
-  <!-- 2b. WHAT ARE YOU FACING? -->
-  <section id="facing" data-thread="0.965">
-    <div class="wrap">
-      <h2 class="h2 rv">What are you <em>facing?</em></h2>
-      <div class="pick rv" role="tablist" aria-label="Choose your situation">
-        {facing.map((f, i) => <button class:list={["pick-b", { on: i === 0 }]} role="tab" aria-selected={i === 0 ? "true" : "false"} data-i={i}>{f.q}</button>)}
-      </div>
-      <div class="pick-panels">
-        {facing.map((f, i) => (
-          <div class:list={["pick-p", { on: i === 0 }]} role="tabpanel" data-i={i}>
-            <div class="pp-a"><b>{f.service}</b><p>{f.how}</p></div>
-            <div class="pp-b"><span>Done before</span><p>{f.case}</p></div>
-            <a class="btn gold" href="#contact">Talk about this <span class="ar" set:html={ar} /></a>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 3. SERVICES (night) -->
-  <section id="services" data-tone="ink" data-bee="0.74,0.66,0.5,40,-6,-8" data-bee-mobile="0.62,0.82,0.36,40,-6,-8" data-thread="0.965">
-    <div class="wrap">
-      <div class="kicker"><b>02</b><span></span></div>
-      <h2 class="h2 rv">Three ways to <em>work together.</em></h2>
-      <div class="svc">
-        {services.map((s, i) => (
-          <div class:list={["svc-row rv", { open: i === 0 }]} role="button" tabindex="0" aria-expanded={i === 0 ? "true" : "false"}>
-            <div class="n">0{i + 1}</div>
-            <h3>{s.title}</h3>
-            <div class="pm" aria-hidden="true"></div>
-            <div class="svc-body"><div><div class="svc-in">
-              <p>{s.text}</p>
-              <ul>{s.items.map(it => <li>{it}</li>)}</ul>
-              <div class="ex">{s.ex}</div>
-            </div></div></div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. FOCUS -->
-  <section id="focus" style="padding-left:0;padding-right:0" data-thread="0.035">
-    <div class="wrap"><div class="kicker"><b>03</b><span></span></div><h2 class="h2 rv">Where she <em>works.</em></h2><NordicMap /></div><div style="height:90px"></div>
-    <div class="marq" aria-label={topics.join(", ")}><div class="track">
-      {[0, 1].map(() => topics.slice(0, 4).map((t, i) => <><span class:list={{ f: i === 0 }} data-hover>{t}</span><i>✦</i></>))}
-    </div></div>
-    <div class="marq rev" aria-hidden="true"><div class="track">
-      {[0, 1].map(() => topics.slice(4).map((t, i) => <><span class:list={{ f: i === 0 }} data-hover>{t}</span><i>✦</i></>))}
-    </div></div>
-  </section>
-
-  <!-- 5. WORK -->
-  <section id="work" data-bee="0.76,0.7,0.48,160,8,4" data-bee-mobile="0.62,0.82,0.36,160,8,4" data-thread="0.965">
-    <div class="wrap">
-      <div class="kicker"><b>04</b><span></span></div>
-      <h2 class="h2 rv">Selected <em>work.</em></h2>
-      <div class="dossiers">
-        {CASES.map((c, i) => (
-          <article class="dossier rv" data-tilt>
-            <div class="file"><b>{c.who}</b><span>File 0{i + 1}</span></div>
-            <h3>{c.title}</h3>
-            <p>{c.text}</p>
-            <div class="stamp"><span>{c.tag}</span></div>
-          </article>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. POSTS -->
-  {posts.length > 0 && (
-    <section id="posts" data-thread="0.035">
-      <div class="wrap">
-        <div class="kicker"><b>05</b><span></span></div>
-        <h2 class="h2 rv">Latest <em>notes.</em></h2>
-        <div class="plist">
-          {posts.map(p => (
-            <a class="prow rv" href={u(`/posts/${p.id}/`)}>
-              <time datetime={p.data.date.toISOString()}>{fmt(p.data.date)}</time>
-              <div><h3>{p.data.title}</h3><p>{p.data.summary}</p></div>
-              <div class="thumb">{p.data.image && <img src={u(p.data.image)} alt="" loading="lazy">}</div>
-            </a>
-          ))}
-        </div>
-        <a class="btn more" href={u("/posts/")}>All notes <span class="ar" set:html={ar} /></a>
-      </div>
-    </section>
-  )}
-
-  <!-- 7. APPEARANCES: scrolls sideways while pinned -->
-  <section id="appearances" class="htl" data-thread="0.965">
-    <div class="htl-pin">
-      <div class="wrap"><div class="kicker"><b>06</b><span></span></div><h2 class="h2">On <em>stage.</em></h2></div>
-      <div class="htl-track" id="htl">
-        {appearances.map(a => (
-          <article class="htl-card"><div class="y">{a.year}</div><h3>{a.title}</h3><p>{a.where}</p><span class="r">{a.role}</span></article>
-        ))}
-        <article class="htl-card next"><div class="y">Next</div><h3>Your conference?</h3><p>Concept, programme and moderation.</p><a class="btn" href="#contact">Get in touch <span class="ar" set:html={ar} /></a></article>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. QUOTE -->
-  <section class="quote" id="quote" data-bee="0.7,0.42,0.5,120,4,0" data-bee-mobile="0.62,0.82,0.36,120,4,0" data-thread="0.035">
-    <div class="wrap">
-      <span class="mark" aria-hidden="true">“</span>
-      <blockquote id="q">
-        {quoteA.split(" ").map(w => <><span class="w">{w}</span> </>)}
-        {quoteB.split(" ").map(w => <><span class="w g">{w}</span> </>)}
-      </blockquote>
-      <cite>Gunnar P. Larsen, Managing Director, DK UK Association</cite>
-    </div>
-  </section>
-
-  <!-- 9. CONTACT (night) -->
-  <section class="contact" id="contact" data-tone="ink" data-bee="0,0,1,90,25,0" data-bee-anchor="#landing-logo">
-    <div class="wrap">
-      <img id="landing-logo" class="landing-logo" src={u("/logo-mark.svg")} alt="" width="110" height="110">
-      <h2><span class="line"><span>Let's talk.</span></span></h2>
-      <a class="mail" href={`mailto:${SITE.email}`}>{SITE.email}</a>
-      <div class="ctas">
-        <a class="btn gold" href={`mailto:${SITE.email}`}>Email Karen Marie <span class="ar" set:html={ar} /></a>
-        <a class="btn" href={SITE.linkedin}>LinkedIn <span class="ar" set:html={ar} /></a>
-      </div>
-      <div class="tel"><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a></div>
-    </div>
-  </section>
-
-  <script is:inline>
-  (() => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    /* ---- pollen: gold specks drift off the pointer in the hero ---- */
-    const pc = document.getElementById("pollen"), px = pc.getContext("2d"); let specks = [], pv = true;
-    const psize = () => { const d = Math.min(devicePixelRatio, 2); pc.width = pc.clientWidth * d; pc.height = pc.clientHeight * d; px.setTransform(d, 0, 0, d, 0, 0); };
-    addEventListener("resize", psize); psize();
-    new IntersectionObserver(([e]) => pv = e.isIntersecting).observe(pc);
-    if (!reduce) pc.parentElement.addEventListener("pointermove", e => {
-      const r = pc.getBoundingClientRect();
-      for (let i = 0; i < 2; i++) specks.push({ x: e.clientX - r.left, y: e.clientY - r.top, vx: (Math.random() - .5) * .6, vy: Math.random() * .4 + .1, r: Math.random() * 2.2 + .6, life: 1 });
-      if (specks.length > 160) specks.splice(0, specks.length - 160);
-    });
-    (function pl() {
-      requestAnimationFrame(pl); if (!pv) return;
-      px.clearRect(0, 0, pc.clientWidth, pc.clientHeight);
-      specks = specks.filter(p => (p.life -= .012) > 0);
-      for (const p of specks) { p.x += p.vx + Math.sin(p.life * 9) * .25; p.y += p.vy; px.beginPath(); px.arc(p.x, p.y, p.r, 0, 6.283); px.fillStyle = `rgba(200,156,62,${p.life * .85})`; px.fill(); }
-    })();
-
-    /* ---- what are you facing? ---- */
-    document.querySelectorAll(".pick-b").forEach(b => b.addEventListener("click", () => {
-      const i = b.dataset.i;
-      document.querySelectorAll(".pick-b").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-selected", x === b ? "true" : "false"); });
-      document.querySelectorAll(".pick-p").forEach(p => p.classList.toggle("on", p.dataset.i === i));
-    }));
-
-    /* ---- horizontal timeline: pinned, scrolls sideways ---- */
-    const htl = document.querySelector(".htl"), track = document.getElementById("htl"), cards = [...track.children];
-    let over = 0;
-    function htlSize() {
-      if (innerWidth < 900 || reduce) { htl.style.height = ""; track.style.transform = ""; over = 0; return; }
-      over = Math.max(0, track.scrollWidth - innerWidth + 80);
-      htl.style.height = (innerHeight + over) + "px";
-    }
-    function htlTick() {
-      if (!over) { cards.forEach(c => c.classList.add("lit")); return; }
-      const r = htl.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / (htl.offsetHeight - innerHeight)));
-      track.style.transform = `translateX(${-p * over}px)`;
-      cards.forEach(c => { const b = c.getBoundingClientRect(); const mid = b.left + b.width / 2; c.classList.toggle("lit", Math.abs(mid - innerWidth * .45) < b.width * .75); });
-    }
-    addEventListener("resize", () => { htlSize(); htlTick(); });
-    addEventListener("scroll", htlTick, { passive: true });
-    htlSize(); htlTick();
-
-    /* ---- services: rows open and close ---- */
-    document.querySelectorAll(".svc-row").forEach(row => {
-      const toggle = () => { const open = !row.classList.contains("open"); document.querySelectorAll(".svc-row").forEach(r => { r.classList.remove("open"); r.setAttribute("aria-expanded", "false"); }); if (open) { row.classList.add("open"); row.setAttribute("aria-expanded", "true"); } };
-      row.addEventListener("click", toggle);
-      row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
-    });
-
-    /* ---- case files tilt slightly toward the pointer ---- */
-    if (!reduce && matchMedia("(hover:hover)").matches) document.querySelectorAll("[data-tilt]").forEach(el => {
-      el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg) translateY(-6px)`; });
-      el.addEventListener("pointerleave", () => el.style.transform = "");
-    });
-
-    /* ---- quote lights up word by word as you scroll ---- */
-    const words = [...document.querySelectorAll("#q .w")], q = document.getElementById("q");
-    /* ---- the gold thread ---- */
-    const svg = document.getElementById("thread"), path = document.getElementById("threadPath");
-    let len = 0, top0 = 0, top1 = 1;
-    function buildThread() {
-      const docH = document.documentElement.scrollHeight;
-      svg.setAttribute("height", docH); svg.setAttribute("viewBox", `0 0 ${innerWidth} ${docH}`); svg.style.height = docH + "px";
-      const pts = [...document.querySelectorAll("[data-thread]")].map(el => { const r = el.getBoundingClientRect(); return [innerWidth * +el.dataset.thread, r.top + scrollY + r.height * (el.id === "top" ? .78 : .5)]; });
-      const lg = document.getElementById("landing-logo").getBoundingClientRect();
-      pts.push([lg.left + lg.width / 2, lg.top + scrollY - 6]);
-      let d = `M${pts[0][0]},${pts[0][1]}`;
-      for (let i = 1; i < pts.length; i++) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i], my2 = (y0 + y1) / 2; d += ` C${x0},${my2} ${x1},${my2} ${x1},${y1}`; }
-      path.setAttribute("d", d); len = path.getTotalLength();
-      path.style.strokeDasharray = len; top0 = pts[0][1]; top1 = pts[pts.length - 1][1];
-      tick();
-    }
-    function tick() {
-      const y = scrollY + innerHeight * .62;
-      const p = reduce ? 1 : Math.min(1, Math.max(0, (y - top0) / (top1 - top0)));
-      path.style.strokeDashoffset = len * (1 - p);
-      if (q) { const r = q.getBoundingClientRect(); const k = Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35))); const n = reduce ? words.length : Math.round(k * words.length); words.forEach((w, i) => w.classList.toggle("on", i < n)); }
-    }
-    addEventListener("scroll", tick, { passive: true });
-    addEventListener("resize", () => setTimeout(buildThread, 50));
-    addEventListener("load", buildThread); buildThread();
-    if (document.fonts) document.fonts.ready.then(buildThread);
-  })();
-  </script>
 </Base>

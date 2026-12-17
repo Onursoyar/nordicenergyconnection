@@ -5,10 +5,11 @@ import { u } from "../../lib/url.js";
 const posts = (await getCollection("posts")).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 ---
-<Base title="Notes" description="Notes and analysis by Karen Marie Sandgren on energy, security and the green transition.">
-  <section class="article" style="padding-bottom:140px">
-    <div class="wrap" style="max-width:1320px">
-      <h1><span class="line"><span>Notes on energy, security and the <em>green transition.</em></span></span></h1>
+<Base page="notes" title="Notes" description="Notes and analysis by Karen Marie Sandgren on energy, security and the green transition.">
+  <section class="page sec" style="padding-top:calc(var(--top) + env(safe-area-inset-top) + clamp(40px,8vw,110px))" data-bee="0.8,0.68,0.4,150,6,-4" data-bee-mobile="0.62,0.62,0.3,150,6,-4">
+    <div class="wrap">
+      <h1 class="title"><span class="line"><span>Notes.</span></span></h1>
+      <p class="lead rv">Short notes and analysis on energy, security and the green transition.</p>
       <div class="plist">
         {posts.map(p => (
           <a class="prow rv" href={u(`/posts/${p.id}/`)}>

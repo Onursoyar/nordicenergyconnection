@@ -24,3 +24,23 @@ export const APPEARANCES = [
   { year: 2018, title: "Energy sector conference", where: "DK UK Association", role: "Steering Committee Chair" },
   { year: 2016, title: "Energy sector conference", where: "DK UK Association", role: "Steering Committee Chair" },
 ];
+
+export const SERVICES = [
+  { title: "Strategic analysis and market insight", text: "Political and market analysis within energy and climate, for organisations that need to understand a market before they move into it.", items: ["Briefs and whitepapers", "Scenario development", "Policy and regulatory mapping"], ex: "Analysis of Sweden's nuclear policy for an international energy client." },
+  { title: "Stakeholder networks and facilitation", text: "Networks and partnerships that build trust and real progress between public and private actors.", items: ["Network and partnership design", "Roundtables and workshops", "Facilitation of complex collaborations"], ex: "Concept, format and launch of a new cross-sector stakeholder network." },
+  { title: "Conference concepts and moderation", text: "Events with purpose, energy and a strategic flow. Not just another speaking slot.", items: ["Narrative and programme design", "Speaker briefing", "Moderation in Danish and English"], ex: "Lead moderator and content designer for a high-level Nordic energy conference." },
+];
+
+export const FACING = [
+  { q: "A new market", service: "Strategic analysis and market insight", how: "A clear picture of the policy targets, the rules and the people who decide, before you commit.", case: "Stakeholder analysis and roadmap for Copenhagen Atomics entering the Swedish nuclear market." },
+  { q: "The right people", service: "Stakeholder networks and facilitation", how: "The right people around the table, and a format that turns meetings into progress.", case: "Engaging key Nordic climate and industry stakeholders for the SteelZero launch with the Climate Group." },
+  { q: "A conference", service: "Conference concepts and moderation", how: "A programme with a point, briefed speakers and a moderator who keeps the energy up, in Danish or English.", case: "Steering Committee Chair for the DK UK Association's energy conferences in 2016, 2018 and 2023." },
+];
+
+export const TOPICS = ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Defence and resilience", "Industrial decarbonisation", "Bioeconomy", "Nordic and Baltic cooperation"];
+
+export const QUOTE = {
+  a: "If you need to strengthen your business' or industry's collaborative advantage in this space,",
+  b: "you need to connect with Karen Marie Sandgren.",
+  by: "Gunnar P. Larsen, Managing Director, DK UK Association",
+};

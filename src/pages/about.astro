@@ -1,0 +1,57 @@
+---
+import { existsSync } from "node:fs";
+import Base from "../layouts/Base.astro";
+import { SITE, APPEARANCES, QUOTE } from "../data/site.js";
+import { u } from "../lib/url.js";
+const hasPhoto = existsSync("public/images/karen.jpg");
+const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
+---
+<Base page="about" title="About" description="Karen Marie Sandgren: strategic advisor, storyteller and facilitator in energy, security and the green transition.">
+  <section class="page" data-bee="-0.1,0.7,0.42,125,10,6" data-bee-mobile="0.62,0.62,0.32,125,10,6">
+    <div class="wrap">
+      <h1 class="title"><span class="line"><span>Strategic advisor,</span></span><span class="line"><span>storyteller and</span></span><span class="line"><span><em>facilitator.</em></span></span></h1>
+      <div class="about">
+        <div>
+          <div class="frame">
+            <div class="photo">
+              {hasPhoto ? <img src={u("/images/karen.jpg")} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
+            </div>
+          </div>
+          <div class="name rv">{SITE.person}<small>{SITE.role}, Nordic Energy Connection</small></div>
+        </div>
+        <div>
+          <p class="lead rv" style="margin-top:0">Karen Marie works where politics, markets and sustainability meet, and where communication, positioning and stakeholder engagement decide what actually moves.</p>
+          <p class="lead rv">She works independently and internationally with clients who want to move the needle and communicate with purpose, from the first analysis to the moment on stage.</p>
+          <div class="facts">
+            <div class="rv"><b data-count="2016">2016</b><span>Designing high-level energy conferences since</span></div>
+            <div class="rv"><b data-count="3">3</b><span>Regions: the Nordics, the Baltics and the UK</span></div>
+            <div class="rv"><b>DA·EN</b><span>Moderation in Danish and English</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="htl" data-bee="0.74,0.7,0.42,40,-6,-8" data-bee-mobile="0.62,0.84,0.32,40,-6,-8">
+    <div class="htl-pin">
+      <div class="wrap"><h2 class="h2">On <em>stage.</em></h2></div>
+      <div class="htl-track" id="htl">
+        {appearances.map(a => (
+          <article class="htl-card"><div class="y">{a.year}</div><h3>{a.title}</h3><p>{a.where}</p><span class="r">{a.role}</span></article>
+        ))}
+        <article class="htl-card"><div class="y">Next</div><h3>Your conference?</h3><p>Concept, programme and moderation.</p><a class="btn" href={u("/contact/")}>Get in touch</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec quote" data-bee="0.72,0.4,0.42,120,4,0" data-bee-mobile="0.62,0.84,0.32,120,4,0">
+    <div class="wrap">
+      <span class="mark" aria-hidden="true">“</span>
+      <blockquote id="q">
+        {QUOTE.a.split(" ").map(w => <><span class="w">{w}</span> </>)}
+        {QUOTE.b.split(" ").map(w => <><span class="w g">{w}</span> </>)}
+      </blockquote>
+      <cite>{QUOTE.by}</cite>
+    </div>
+  </section>
+</Base>

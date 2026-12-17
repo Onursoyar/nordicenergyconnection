@@ -1,39 +1,57 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { SITE } from "../data/site.js";
 import { u } from "../lib/url.js";
 
-interface Props { title?: string; description?: string; image?: string; }
-const { title, description = SITE.description, image } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; tone?: "light" | "ink"; page: string; }
+const { title, description = SITE.description, image, tone = "light", page } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.person}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(u(image), Astro.site) : null;
 
-// Tells Google who she is and what she works on
 const person = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: SITE.person,
-  jobTitle: SITE.role,
+  "@context": "https://schema.org", "@type": "Person",
+  name: SITE.person, jobTitle: SITE.role,
   worksFor: { "@type": "Organization", name: SITE.name, url: new URL(u("/"), Astro.site).href },
-  email: `mailto:${SITE.email}`,
-  sameAs: [SITE.linkedin],
+  email: `mailto:${SITE.email}`, sameAs: [SITE.linkedin],
   knowsAbout: ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Green transition", "Stakeholder engagement", "Conference moderation"],
-  areaServed: ["Nordic countries", "Baltic Sea region", "United Kingdom"],
-  knowsLanguage: ["Danish", "English"],
+  areaServed: ["Nordic countries", "Baltic Sea region", "United Kingdom"], knowsLanguage: ["Danish", "English"],
 };
-const arrow = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h11M9 4l4 4-4 4"/></svg>`;
+
+// tabs: the desktop menu and the iPhone tab bar
+const I = {
+  home: '<path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/>',
+  about: '<circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.2c.9-3.7 3.8-5.6 7.2-5.6s6.3 1.9 7.2 5.6"/>',
+  services: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  work: '<rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M8.5 7V5.5a1.5 1.5 0 011.5-1.5h4a1.5 1.5 0 011.5 1.5V7"/>',
+  contact: '<path d="M4 6.5h16v10.5H9l-5 3.5z"/>',
+};
+const tabs = [
+  { id: "about", href: "/about/", label: "About" },
+  { id: "services", href: "/services/", label: "Services" },
+  { id: "work", href: "/work/", label: "Work" },
+  { id: "notes", href: "/posts/", label: "Notes" },
+];
+const mobileTabs = [
+  { id: "home", href: "/", label: "Home" },
+  { id: "about", href: "/about/", label: "About" },
+  { id: "services", href: "/services/", label: "Services" },
+  { id: "work", href: "/work/", label: "Work" },
+  { id: "contact", href: "/contact/", label: "Contact" },
+];
 ---
 <!DOCTYPE html>
 <html lang="en" class="no-js">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{fullTitle}</title>
   <meta name="description" content={description}>
   <link rel="canonical" href={canonical}>
   <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml">
-  <meta name="theme-color" content="#F3EEE4">
+  <link rel="apple-touch-icon" href={u("/favicon.svg")}>
+  <meta name="theme-color" content={tone === "ink" ? "#0E1311" : "#F3EEE4"}>
   <meta property="og:type" content="website">
   <meta property="og:title" content={fullTitle}>
   <meta property="og:description" content={description}>
@@ -42,52 +60,43 @@ const arrow = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json" set:html={JSON.stringify(person)} />
   <script is:inline>document.documentElement.classList.remove("no-js")</script>
+  <ClientRouter fallback="animate" />
 </head>
-<body>
-  <nav class="nav" id="nav">
+<body class={tone === "ink" ? "night" : ""} data-page={page}>
+  <!-- the bee stays on screen while pages change -->
+  <canvas id="bee" aria-hidden="true" transition:persist="bee"></canvas>
+
+  <header class="top" transition:persist="top">
     <div class="wrap">
-      <a class="brand" href={u("/")} aria-label={SITE.name}>
-        <img src={u("/logo-mark.svg")} alt="" width="40" height="40">
+      <a class="brand" href={u("/")} data-tab="home" aria-label={SITE.name}>
+        <img src={u("/logo-mark.svg")} alt="" width="34" height="34">
         <span>Nordic Energy <i>Connection</i></span>
       </a>
-      <div class="links">
-        <a class="l" href={u("/#about")}>About</a><a class="l" href={u("/#services")}>Services</a><a class="l" href={u("/#work")}>Work</a><a class="l" href={u("/posts/")}>Posts</a>
-        <a class="btn sm" href={u("/#contact")}>Get in touch <span class="ar" set:html={arrow + arrow} /></a>
-      </div>
+      <nav class="pill" aria-label="Main">
+        <span class="ind" aria-hidden="true"></span>
+        {tabs.map(t => <a href={u(t.href)} data-tab={t.id}>{t.label}</a>)}
+      </nav>
+      <a class="btn sm gold desk" href={u("/contact/")} data-tab="contact">Get in touch</a>
+      <a class="mob-notes" href={u("/posts/")} data-tab="notes">Notes</a>
     </div>
+  </header>
+
+  <main id="main" data-tone={tone}>
+    <slot />
+  </main>
+
+  <nav class="tabbar" aria-label="Tabs" transition:persist="tabbar">
+    {mobileTabs.map(t => (
+      <a href={u(t.href)} data-tab={t.id}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" set:html={I[t.id as keyof typeof I]} />
+        <span>{t.label}</span>
+      </a>
+    ))}
   </nav>
 
-  <slot />
-
-  <footer>
-    <div class="wrap">
-      <span>© {new Date().getFullYear()} {SITE.name}</span>
-      <span><a href={SITE.linkedin}>LinkedIn</a> &nbsp;·&nbsp; <a href={`mailto:${SITE.email}`}>{SITE.email}</a></span>
-    </div>
-  </footer>
-
-  <script is:inline>
-  (() => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const html = document.documentElement;
-
-    requestAnimationFrame(() => html.classList.add("go"));
-
-    // reveal on scroll
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .14 });
-    document.querySelectorAll(".rv,.kicker").forEach(el => io.observe(el));
-
-    // nav shrinks; "night" falls when an ink section fills the middle of the screen
-    const nav = document.getElementById("nav");
-    const inks = [...document.querySelectorAll("[data-tone=ink]")];
-    const onScroll = () => {
-      nav.classList.toggle("scrolled", scrollY > 30);
-      const mid = innerHeight * .5;
-      document.body.classList.toggle("night", inks.some(s => { const r = s.getBoundingClientRect(); return r.top < mid && r.bottom > mid; }));
-    };
-    addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  })();
+  <script>
+    import { boot } from "../scripts/app";
+    boot();
   </script>
 </body>
 </html>

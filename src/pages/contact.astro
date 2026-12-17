@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import { SITE } from "../data/site.js";
+import { u } from "../lib/url.js";
+const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
+---
+<Base page="contact" tone="ink" title="Contact" description="Get in touch with Karen Marie Sandgren, Nordic Energy Connection.">
+  <section class="contact" data-bee="0,0,1,90,25,0" data-bee-anchor="#landing-logo">
+    <div class="wrap">
+      <img id="landing-logo" class="landing-logo" src={u("/logo-mark.svg")} alt="" width="110" height="110">
+      <h1><span class="line"><span>Let's talk.</span></span></h1>
+      <a class="mail rv" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div class="ctas rv">
+        <a class="btn gold" href={`mailto:${SITE.email}`}>Email Karen Marie <Fragment set:html={ar} /></a>
+        <a class="btn" href={SITE.linkedin}>LinkedIn</a>
+      </div>
+      <a class="tel rv" href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>
+    </div>
+  </section>
+</Base>

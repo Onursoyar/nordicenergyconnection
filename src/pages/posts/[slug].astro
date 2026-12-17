@@ -12,8 +12,8 @@ const { Content } = await render(post);
 const d = post.data;
 const fmt = (x: Date) => x.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 ---
-<Base title={d.title} description={d.summary} image={d.image}>
-  <article class="article">
+<Base page="notes" title={d.title} description={d.summary} image={d.image}>
+  <article class="page sec article" data-bee="0.84,0.7,0.36,150,6,-4" data-bee-mobile="0.7,0.84,0.28,150,6,-4">
     <div class="wrap">
       <time datetime={d.date.toISOString()}>{fmt(d.date)}</time>
       <h1><span class="line"><span>{d.title}</span></span></h1>
