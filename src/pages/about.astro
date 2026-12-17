@@ -3,18 +3,18 @@ import { existsSync } from "node:fs";
 import Base from "../layouts/Base.astro";
 import { SITE, APPEARANCES, QUOTE } from "../data/site.js";
 import { u } from "../lib/url.js";
-const hasPhoto = existsSync("public/images/karen.jpg");
+const photo = ["karen.jpg", "karen.jpeg", "karen.png", "karen.webp"].find(f => existsSync(`public/images/${f}`));
 const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
 ---
-<Base page="about" title="About" description="Karen Marie Sandgren: strategic advisor, storyteller and facilitator in energy, security and the green transition.">
+<Base page="about" bg="paper" title="About" description="Karen Marie Sandgren: strategic advisor, storyteller and facilitator in energy, security and the green transition.">
   <section class="page" data-bee="-0.1,0.7,0.42,125,10,6" data-bee-mobile="0.62,0.62,0.32,125,10,6">
     <div class="wrap">
-      <h1 class="title"><span class="line"><span>Strategic advisor,</span></span><span class="line"><span>storyteller and</span></span><span class="line"><span><em>facilitator.</em></span></span></h1>
+      <h1 class="title"><span class="line"><span>Strategic advisor,</span></span><span class="line"><span>storyteller and</span></span><span class="line"><span>facilitator.</span></span></h1>
       <div class="about">
         <div>
-          <div class="frame">
-            <div class="photo">
-              {hasPhoto ? <img src={u("/images/karen.jpg")} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
+          <div class="hexframe rv">
+            <div class="clip">
+              {photo ? <img src={u(`/images/${photo}`)} alt={SITE.person}> : <div class="ph"><img src={u("/logo-mark.svg")} alt=""></div>}
             </div>
           </div>
           <div class="name rv">{SITE.person}<small>{SITE.role}, Nordic Energy Connection</small></div>
@@ -34,7 +34,7 @@ const appearances = [...APPEARANCES].sort((a, b) => b.year - a.year);
 
   <section class="htl" data-bee="0.74,0.7,0.42,40,-6,-8" data-bee-mobile="0.62,0.84,0.32,40,-6,-8">
     <div class="htl-pin">
-      <div class="wrap"><h2 class="h2">On <em>stage.</em></h2></div>
+      <div class="wrap"><h2 class="h2">On stage.</h2></div>
       <div class="htl-track" id="htl">
         {appearances.map(a => (
           <article class="htl-card"><div class="y">{a.year}</div><h3>{a.title}</h3><p>{a.where}</p><span class="r">{a.role}</span></article>

@@ -3,22 +3,22 @@ import Base from "../layouts/Base.astro";
 import NordicMap from "../components/NordicMap.astro";
 import { CASES } from "../data/site.js";
 ---
-<Base page="work" title="Work" description="Selected work by Karen Marie Sandgren across the Nordics, the Baltic Sea region and the UK.">
+<Base page="work" bg="linen" title="Work" description="Selected work by Karen Marie Sandgren across the Nordics, the Baltic Sea region and the UK.">
   <section class="page" data-bee="0.8,0.7,0.42,160,8,4" data-bee-mobile="0.62,0.62,0.32,160,8,4">
     <div class="wrap">
-      <h1 class="title"><span class="line"><span>Where she</span></span><span class="line"><span><em>works.</em></span></span></h1>
+      <h1 class="title"><span class="line"><span>Where she</span></span><span class="line"><span>works.</span></span></h1>
       <NordicMap />
     </div>
   </section>
   <section class="sec" style="padding-top:clamp(40px,6vw,80px)" data-bee="0.8,0.72,0.42,120,4,0" data-bee-mobile="0.62,0.84,0.32,120,4,0">
     <div class="wrap">
-      <h2 class="h2 rv">Selected <em>work.</em></h2>
+      <h2 class="h2 rv">Selected work.</h2>
       <div class="cases">
         <div class="thread-rail" aria-hidden="true"><div class="thread-line"></div></div>
         <div class="dossiers">
           {CASES.map((c, i) => (
             <article class="dossier rv">
-              <div class="file"><b>{c.who}</b><span>File 0{i + 1}</span></div>
+              <div class="file">{c.who}</div>
               <h3>{c.title}</h3>
               <p>{c.text}</p>
               <div class="stamp"><span>{c.tag}</span></div>

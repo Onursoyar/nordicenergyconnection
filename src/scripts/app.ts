@@ -10,10 +10,33 @@ const on = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => v
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const idle = (f: () => void) => ("requestIdleCallback" in window ? (window as any).requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 300));
 
-let bee: { refresh: () => void } | null = null;
+let bee: { refresh: () => void; poke: () => void; where: () => { x: number; y: number; r: number } } | null = null;
 let beeLoading = false;
 
+// tapping the bee makes it do a loop and drop a little pollen
+function beeTap(e: PointerEvent) {
+  if (!bee) return;
+  const w = bee.where();
+  if (Math.hypot(e.clientX - w.x, e.clientY - w.y) > w.r) return;
+  bee.poke();
+  if (reduce()) return;
+  for (let i = 0; i < 14; i++) {
+    const d = document.createElement("span"); d.className = "pollen-dot"; document.body.appendChild(d);
+    const a = Math.random() * Math.PI * 2, r = 30 + Math.random() * 60;
+    d.animate([{ transform: `translate(${w.x}px,${w.y}px) scale(1)`, opacity: 1 }, { transform: `translate(${w.x + Math.cos(a) * r}px,${w.y + Math.sin(a) * r + 40}px) scale(.3)`, opacity: 0 }],
+      { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.22,.61,.36,1)" }).onfinish = () => d.remove();
+  }
+}
+// on a computer, the pointer turns into a hand over the bee
+function beeHover(e: PointerEvent) {
+  if (!bee || e.pointerType !== "mouse") return;
+  const w = bee.where();
+  document.documentElement.style.cursor = Math.hypot(e.clientX - w.x, e.clientY - w.y) < w.r ? "pointer" : "";
+}
+
 export function boot() {
+  addEventListener("pointerdown", beeTap, { passive: true });
+  addEventListener("pointermove", beeHover, { passive: true });
   document.addEventListener("astro:page-load", page);
   document.addEventListener("astro:before-swap", () => { cleanups.forEach(f => { try { f(); } catch {} }); cleanups = []; });
 }
@@ -32,6 +55,7 @@ function page() {
     idle(() => import("./bee").then(m => { bee = m.startBee(document.getElementById("bee") as HTMLCanvasElement); }));
   }
 
+  backgrounds();
   if (name === "home") home();
   if (name === "about") about();
   if (name === "services") services();
@@ -66,8 +90,32 @@ function reveal() {
   cleanups.push(() => io.disconnect());
 }
 
-/* ---------- HOME: glass hexagon + pollen ---------- */
+/* ---------- the page colour drifts gently from section to section ---------- */
+function backgrounds() {
+  const secs = [...document.querySelectorAll<HTMLElement>("[data-bg]")];
+  if (!secs.length) return;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) document.body.style.setProperty("--bg", (e.target as HTMLElement).dataset.bg!); }), { rootMargin: "-45% 0px -45% 0px" });
+  secs.forEach(s => io.observe(s)); cleanups.push(() => io.disconnect());
+}
+
+/* words that light up as you read them */
+function wordsLightUp(id: string) {
+  const box = document.getElementById(id); if (!box) return;
+  const words = [...box.querySelectorAll(".w")];
+  const tick = () => {
+    const r = box.getBoundingClientRect();
+    const k = Math.min(1, Math.max(0, (innerHeight * .88 - r.top) / (r.height + innerHeight * .32)));
+    const n = reduce() ? words.length : Math.round(k * words.length);
+    words.forEach((w, i) => w.classList.toggle("on", i < n));
+  };
+  on("scroll", tick, { passive: true }); tick();
+}
+
+/* ---------- HOME: glass hexagon behind the portrait, words lighting up ---------- */
 function home() {
+  wordsLightUp("stmt"); wordsLightUp("tq");
+  const why = document.querySelector(".why");
+  if (why) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { why.classList.add("in"); io.disconnect(); } }, { threshold: .3 }); io.observe(why); cleanups.push(() => io.disconnect()); }
   const c = document.getElementById("glasshex") as HTMLCanvasElement | null;
   let stop: Cleanup | null = null, gone = false;
   if (c) idle(() => import("./hex").then(m => { if (!gone) stop = m.startHex(c); }));

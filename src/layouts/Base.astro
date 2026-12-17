@@ -4,8 +4,9 @@ import "../styles/global.css";
 import { SITE } from "../data/site.js";
 import { u } from "../lib/url.js";
 
-interface Props { title?: string; description?: string; image?: string; tone?: "light" | "ink"; page: string; }
-const { title, description = SITE.description, image, tone = "light", page } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; bg?: "paper" | "linen" | "sage" | "honey"; page: string; }
+const { title, description = SITE.description, image, bg = "paper", page } = Astro.props;
+const BG = { paper: "#F8F4EE", linen: "#F0E9DE", sage: "#E7ECE3", honey: "#F6ECDB" };
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.person}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(u(image), Astro.site) : null;
@@ -31,7 +32,6 @@ const tabs = [
   { id: "about", href: "/about/", label: "About" },
   { id: "services", href: "/services/", label: "Services" },
   { id: "work", href: "/work/", label: "Work" },
-  { id: "notes", href: "/posts/", label: "Notes" },
 ];
 const mobileTabs = [
   { id: "home", href: "/", label: "Home" },
@@ -51,7 +51,7 @@ const mobileTabs = [
   <link rel="canonical" href={canonical}>
   <link rel="icon" href={u("/favicon.svg")} type="image/svg+xml">
   <link rel="apple-touch-icon" href={u("/favicon.svg")}>
-  <meta name="theme-color" content={tone === "ink" ? "#0E1311" : "#F3EEE4"}>
+  <meta name="theme-color" content={BG[bg]}>
   <meta property="og:type" content="website">
   <meta property="og:title" content={fullTitle}>
   <meta property="og:description" content={description}>
@@ -62,27 +62,40 @@ const mobileTabs = [
   <script is:inline>document.documentElement.classList.remove("no-js")</script>
   <ClientRouter fallback="animate" />
 </head>
-<body class={tone === "ink" ? "night" : ""} data-page={page}>
+<body data-page={page} style={`--bg:${BG[bg]}`}>
   <!-- the bee stays on screen while pages change -->
   <canvas id="bee" aria-hidden="true" transition:persist="bee"></canvas>
+
+  <!-- shapes used across the site -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <clipPath id="hexclip" clipPathUnits="objectBoundingBox"><path d="M0.4195,0.0402Q0.5000,0.0000 0.5805,0.0402L0.9195,0.2098Q1.0000,0.2500 1.0000,0.3400L1.0000,0.6600Q1.0000,0.7500 0.9195,0.7902L0.5805,0.9598Q0.5000,1.0000 0.4195,0.9598L0.0805,0.7902Q0.0000,0.7500 0.0000,0.6600L0.0000,0.3400Q0.0000,0.2500 0.0805,0.2098Z" /></clipPath>
+  </svg>
 
   <header class="top" transition:persist="top">
     <div class="wrap">
       <a class="brand" href={u("/")} data-tab="home" aria-label={SITE.name}>
-        <img src={u("/logo-mark.svg")} alt="" width="34" height="34">
-        <span>Nordic Energy <i>Connection</i></span>
+        <img src={u("/logo-mark.svg")} alt="" width="44" height="44">
+        <span><b>Nordic Energy</b><i>Connection</i></span>
       </a>
-      <nav class="pill" aria-label="Main">
-        <span class="ind" aria-hidden="true"></span>
+      <nav class="menu" aria-label="Main">
         {tabs.map(t => <a href={u(t.href)} data-tab={t.id}>{t.label}</a>)}
       </nav>
-      <a class="btn sm gold desk" href={u("/contact/")} data-tab="contact">Get in touch</a>
-      <a class="mob-notes" href={u("/posts/")} data-tab="notes">Notes</a>
+      <a class="cta-top" href={u("/contact/")} data-tab="contact">Get in touch</a>
     </div>
   </header>
 
-  <main id="main" data-tone={tone}>
+  <main id="main">
     <slot />
+    <footer class="foot">
+      <div class="wrap">
+        <a class="fb" href={u("/")}><img src={u("/logo-mark.svg")} alt="" width="34" height="34">Nordic Energy Connection</a>
+        <nav aria-label="Footer">
+          <a href={u("/about/")}>About</a><a href={u("/services/")}>Services</a><a href={u("/work/")}>Work</a><a href={u("/posts/")}>Notes</a>
+          <a href={SITE.linkedin}>LinkedIn</a><a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </nav>
+        <small>© {new Date().getFullYear()} Nordic Energy Connection · {SITE.person}</small>
+      </div>
+    </footer>
   </main>
 
   <nav class="tabbar" aria-label="Tabs" transition:persist="tabbar">

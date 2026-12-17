@@ -219,6 +219,13 @@ export function startBee(canvas: HTMLCanvasElement) {
   function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); stops = readStops(); }
   addEventListener("resize", resize); resize();
 
+  // a tap on the bee: a little loop and a puff of pollen
+  let pokeT = 1;
+  const poke = () => { if (pokeT >= 1 && cur.landed < .5) pokeT = 0; };
+  // where the bee is on screen, so a tap can find it
+  const screenPos = new THREE.Vector3();
+  const where = () => { screenPos.set(0, 0, 0); flight.localToWorld(screenPos); screenPos.project(camera); return { x: (screenPos.x + 1) / 2 * innerWidth, y: (1 - screenPos.y) / 2 * innerHeight, r: Math.max(40, flight.scale.x / (halfSizes().halfH * 2) * innerHeight * .55) }; };
+
   const clock = new THREE.Clock();
   function frame() {
     raf = requestAnimationFrame(frame);
@@ -237,18 +244,27 @@ export function startBee(canvas: HTMLCanvasElement) {
     const free = 1 - cur.landed; // once it has landed it sits still
     const { halfH, halfW } = halfSizes();
     const hover = (Math.sin(t * 2.1) * .045 + Math.sin(t * 3.7) * .015) * free;
+    // a slow, natural wander around its spot: never the same path twice
+    const amp = (reduce ? 0 : 1) * (innerWidth < 760 ? .55 : 1) * free;
+    const wx = (Math.sin(t * .23) * .11 + Math.sin(t * .57 + 1.3) * .045) * amp;
+    const wy = (Math.sin(t * .31 + 2.1) * .075 + Math.cos(t * .67) * .03) * amp;
+    const wdx = (Math.cos(t * .23) * .23 * .11 + Math.cos(t * .57 + 1.3) * .57 * .045) * amp; // which way it is drifting
+    // the tap loop: a quick hop and a full roll
+    if (pokeT < 1) pokeT = Math.min(1, pokeT + dt / 1.1);
+    const pk = pokeT < 1 ? Math.sin(pokeT * Math.PI) : 0;
     flight.position.set(
-      cur.x * halfW + (Math.sin(t * 1.3) * .04 + mouse.sx * .12) * free,
-      cur.y * halfH + hover * halfH * .5 + mouse.sy * .08 * free,
+      (cur.x + wx) * halfW + (Math.sin(t * 1.3) * .04 + mouse.sx * .12) * free,
+      (cur.y + wy) * halfH + hover * halfH * .5 + mouse.sy * .08 * free + pk * halfH * .18,
       Math.sin(t * .9) * .15 * free);
     flight.scale.setScalar(halfH * 2 * .30 * cur.s);
-    flight.rotation.set(0, -THREE.MathUtils.degToRad(cur.yaw + mouse.sx * 12 * free), 0);
+    flight.rotation.set(0, -THREE.MathUtils.degToRad(cur.yaw + mouse.sx * 12 * free + clamp(wdx * 900, -35, 35)), 0);
     const pitch = cur.pitch - clamp(vy * 22, -28, 28) * free + Math.sin(t * 2.1 + 1) * 3 * free + mouse.sy * 6 * free;
-    const roll = cur.roll + clamp(vx * 18, -30, 30) * free + Math.sin(t * 1.7) * 4 * free;
+    const ease3 = (x: number) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+    const roll = cur.roll + clamp(vx * 18, -30, 30) * free + Math.sin(t * 1.7) * 4 * free + (pokeT < 1 ? ease3(pokeT) * 360 : 0);
     beeRoot.rotation.set(THREE.MathUtils.degToRad(roll), 0, THREE.MathUtils.degToRad(pitch), "YZX");
 
     // wing beat; on the logo the wings fold back and rest
-    const freq = Math.PI * 2 * (17 + tg.moving * 5);
+    const freq = Math.PI * 2 * (17 + tg.moving * 5 + pk * 8);
     for (const f of flaps) {
       const a = reduce ? 0 : Math.sin(t * freq + f.phase) * free;
       f.g.rotation.x = lerp(-.25, -.05, cur.landed) + a * .95;
@@ -260,5 +276,5 @@ export function startBee(canvas: HTMLCanvasElement) {
   }
   let raf = 0;
   frame();
-  return { refresh };
+  return { refresh, poke, where };
 }

@@ -4,14 +4,13 @@ import { SERVICES, FACING, TOPICS } from "../data/site.js";
 import { u } from "../lib/url.js";
 const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
 ---
-<Base page="services" tone="ink" title="Services" description="Strategic analysis, stakeholder facilitation, conference design and moderation in energy, security and the green transition.">
+<Base page="services" bg="sage" title="Services" description="Strategic analysis, stakeholder facilitation, conference design and moderation in energy, security and the green transition.">
   <section class="page" data-bee="0.76,0.62,0.42,40,-6,-8" data-bee-mobile="0.62,0.62,0.32,40,-6,-8">
     <div class="wrap">
-      <h1 class="title"><span class="line"><span>Three ways to</span></span><span class="line"><span><em>work together.</em></span></span></h1>
+      <h1 class="title"><span class="line"><span>Three ways to</span></span><span class="line"><span>work together.</span></span></h1>
       <div class="svc">
         {SERVICES.map((s, i) => (
           <div class:list={["svc-row", { open: i === 0 }]} role="button" tabindex="0" aria-expanded={i === 0 ? "true" : "false"}>
-            <div class="n">0{i + 1}</div>
             <h3>{s.title}</h3>
             <div class="pm" aria-hidden="true"></div>
             <div class="svc-body"><div><div class="svc-in">
@@ -27,7 +26,7 @@ const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor
 
   <section class="sec" data-bee="0.78,0.66,0.42,150,8,4" data-bee-mobile="0.62,0.84,0.32,150,8,4">
     <div class="wrap">
-      <h2 class="h2 rv">What are you <em>facing?</em></h2>
+      <h2 class="h2 rv">What are you facing?</h2>
       <div class="pick rv" role="tablist" aria-label="Choose your situation">
         <span class="seg" aria-hidden="true"></span>
         {FACING.map((f, i) => <button class:list={["pick-b", { on: i === 0 }]} role="tab" aria-selected={i === 0 ? "true" : "false"} data-i={i}>{f.q}</button>)}
@@ -37,7 +36,7 @@ const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor
           <div class:list={["pick-p", { on: i === 0 }]} role="tabpanel" data-i={i}>
             <div class="pp-a"><b>{f.service}</b><p>{f.how}</p></div>
             <div class="pp-b"><span>Done before</span><p>{f.case}</p></div>
-            <a class="btn gold" href={u("/contact/")}>Talk about this <Fragment set:html={ar} /></a>
+            <a class="btn solid" href={u("/contact/")}>Talk about this <Fragment set:html={ar} /></a>
           </div>
         ))}
       </div>
@@ -46,10 +45,10 @@ const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor
 
   <section style="padding:0 0 clamp(80px,10vw,140px)" aria-label={TOPICS.join(", ")}>
     <div class="marq"><div class="track">
-      {[0, 1].map(() => TOPICS.slice(0, 4).map((t, i) => <><span class:list={{ f: i === 0 }}>{t}</span><i>✦</i></>))}
+      {[0, 1].map(() => TOPICS.slice(0, 4).map((t, i) => <><span class:list={{ f: i === 0 }}>{t}</span><i></i></>))}
     </div></div>
     <div class="marq rev" aria-hidden="true"><div class="track">
-      {[0, 1].map(() => TOPICS.slice(4).map((t, i) => <><span class:list={{ f: i === 0 }}>{t}</span><i>✦</i></>))}
+      {[0, 1].map(() => TOPICS.slice(4).map((t, i) => <><span class:list={{ f: i === 0 }}>{t}</span><i></i></>))}
     </div></div>
   </section>
 </Base>
