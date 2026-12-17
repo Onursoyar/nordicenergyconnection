@@ -161,7 +161,9 @@ export function startBee(canvas: HTMLCanvasElement) {
   ready = true; requestAnimationFrame(() => canvas.classList.add("ready"));
 
   /* ---------- where the bee goes ---------- */
-  type Stop = { el: HTMLElement; x: number; y: number; s: number; yaw: number; pitch: number; roll: number; anchor?: HTMLElement };
+  // positions are measured once (and again when the page changes size), never on every frame,
+  // so the bee doesn't slow down page changes or opening sections
+  type Stop = { el: HTMLElement; x: number; y: number; s: number; yaw: number; pitch: number; roll: number; anchor?: HTMLElement; mid?: number; ar?: { l: number; t: number; w: number } };
   const mobile = () => innerWidth <= 900; // same breakpoint as the phone/tablet layout
   function readStops(): Stop[] {
     return [...document.querySelectorAll<HTMLElement>("[data-bee]")].map(el => {
@@ -170,8 +172,23 @@ export function startBee(canvas: HTMLCanvasElement) {
       return { el, x: v[0], y: v[1], s: v[2], yaw: v[3], pitch: v[4] ?? 0, roll: v[5] ?? 0, anchor };
     });
   }
-  let stops = readStops();
-  const refresh = () => { stops = readStops(); };
+  let maxMid = 0;
+  function measure() {
+    const sy = scrollY;
+    maxMid = document.documentElement.scrollHeight - innerHeight * .5 - 2;
+    for (const st of stops) {
+      const r = st.el.getBoundingClientRect();
+      st.mid = Math.min(r.top + sy + r.height * .5, maxMid);
+      if (st.anchor) { const a = st.anchor.getBoundingClientRect(); st.ar = { l: a.left, t: a.top + sy, w: a.width }; }
+    }
+  }
+  let stops = readStops(); measure();
+  let held = false;
+  const refresh = () => { stops = readStops(); measure(); held = false; };
+  const hold = () => { held = true; };
+  let mq = 0;
+  const remeasure = () => { if (!mq) mq = requestAnimationFrame(() => { mq = 0; if (!held) measure(); }); };
+  new ResizeObserver(remeasure).observe(document.body);
 
   const ease = (t: number) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -183,20 +200,19 @@ export function startBee(canvas: HTMLCanvasElement) {
   // the anchor stop: sit right on top of the element (the logo)
   function resolve(st: Stop) {
     if (!st.anchor) return st;
-    const r = st.anchor.getBoundingClientRect();
-    const nx = ((r.left + r.width / 2) / innerWidth) * 2 - 1;
-    const ny = -(((r.top + 1) / innerHeight) * 2 - 1);      // the top edge of the pad
-    const s = (r.width * .5 / innerHeight) / .30;            // about half the pad's width
+    const r = st.ar!;
+    const nx = ((r.l + r.w / 2) / innerWidth) * 2 - 1;
+    const ny = -(((r.t - scrollY + 1) / innerHeight) * 2 - 1); // the top of the landing spot
+    const s = (r.w * .5 / innerHeight) / .30;                  // about half its width
     return { ...st, x: nx, y: ny, s };
   }
 
   function target() {
-    if (!stops.length) return { ...cur, moving: 0, landed: 0 };
+    if (held || !stops.length) return { ...cur, moving: 0, landed: 0 };
     if (stops.length === 1) { const A = resolve(stops[0]); return { x: A.x, y: A.y, s: A.s, yaw: A.yaw, pitch: A.pitch, roll: A.roll, moving: 0, landed: A.anchor ? 1 : 0, pad: !!A.anchor }; }
     const mid = scrollY + innerHeight * .5;
     // each stop is "reached" when the middle of its section is in the middle of the screen
-    const maxMid = document.documentElement.scrollHeight - innerHeight * .5 - 2;
-    const tops = stops.map(s => Math.min(s.el.getBoundingClientRect().top + scrollY + s.el.offsetHeight * .5, maxMid));
+    const tops = stops.map(s => s.mid!);
     let i = 0;
     while (i < stops.length - 2 && mid >= tops[i + 1]) i++;
     const span = Math.max(1, tops[i + 1] - tops[i]);
@@ -219,7 +235,7 @@ export function startBee(canvas: HTMLCanvasElement) {
   let first = true, lastX = 0, lastY = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener("pointermove", e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); });
-  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); stops = readStops(); }
+  function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); stops = readStops(); measure(); }
   addEventListener("resize", resize); resize();
 
   // a tap on the bee: a little loop and a puff of pollen
@@ -287,5 +303,5 @@ export function startBee(canvas: HTMLCanvasElement) {
   }
   let raf = 0;
   frame();
-  return { refresh, poke, where };
+  return { refresh, hold, poke, where };
 }

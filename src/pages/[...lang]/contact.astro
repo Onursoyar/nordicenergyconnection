@@ -10,19 +10,35 @@ const [user, domain] = SITE.email.split("@");
 <Base page="contact" bg="honey" lang={lang} path="/contact/" title={t.meta.contact} description={t.meta.contactDesc}>
   <section class="contact" data-bee="0,0,1,22,0,0" data-bee-mobile="0,0,1,22,0,0" data-bee-anchor="#landing-pad">
     <div class="wrap">
-      <!-- the bee lands on the top edge of this hexagon -->
-      <div class="pad" id="landing-pad" aria-hidden="true">
-        <span class="pad-glow"></span>
-        <svg viewBox="0 0 100 87"><polygon points="25,.8 75,.8 99.2,43.5 75,86.2 25,86.2 .8,43.5" /><polygon class="in" points="34,16 66,16 82,43.5 66,71 34,71 18,43.5" /></svg>
+      <!-- the bee lands on the middle of this flower -->
+      <div class="flower" aria-hidden="true">
+        <span class="flower-glow"></span>
+        <svg viewBox="0 0 220 250">
+          <defs>
+            <radialGradient id="petal" cx="50%" cy="85%" r="90%"><stop offset="0" stop-color="#F4DFAE" /><stop offset=".55" stop-color="#FBF1DC" /><stop offset="1" stop-color="#FFFDF7" /></radialGradient>
+            <radialGradient id="disc" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#E2B866" /><stop offset=".7" stop-color="#B48A3F" /><stop offset="1" stop-color="#8C6A2C" /></radialGradient>
+          </defs>
+          <path class="stem" d="M110 92 C 112 140, 100 180, 106 250" />
+          <g class="leaf l1"><path d="M107 178 C 86 160, 60 164, 46 178 C 66 190, 92 192, 107 178 Z" /><path class="vein" d="M107 178 C 88 176, 66 177, 50 178" /></g>
+          <g class="leaf l2"><path d="M105 214 C 126 194, 156 196, 172 208 C 152 224, 124 228, 105 214 Z" /><path class="vein" d="M105 214 C 126 210, 148 209, 168 208" /></g>
+          <g class="head">
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => (
+              <g class="petal" style={`--a:${a}deg;--i:${i}`}><path d="M110 78 C 94 62, 96 30, 110 22 C 124 30, 126 62, 110 78 Z" /></g>
+            ))}
+            <circle class="disc" cx="110" cy="78" r="15" />
+            {[[104,72],[113,70],[118,78],[112,85],[103,82],[109,78]].map(([x, y]) => <circle class="seed" cx={x} cy={y} r="1.6" />)}
+          </g>
+        </svg>
+        <span class="land" id="landing-pad"></span>
       </div>
       <h1><span class="line"><span>{t.contact.h1}</span></span></h1>
       <p class="lead rv" style="margin:22px auto 0">{t.contact.lead}</p>
       <div class="ctas rv">
         <!-- the address is put together only when clicked, so bots can't read it -->
         <button class="btn solid" type="button" id="reveal" data-u={user} data-d={domain} data-write={t.contact.write}>{t.contact.show}</button>
-        <a class="btn" href={SITE.linkedin}>LinkedIn</a>
+        <a class="btn" href={`tel:${SITE.phoneHref}`}><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 3.5h3.2l1.6 4.3-2.1 1.5a12 12 0 0 0 7 7l1.5-2.1 4.3 1.6V19a1.6 1.6 0 0 1-1.7 1.6C10.4 20.1 3.9 13.6 3.4 5.2A1.6 1.6 0 0 1 5 3.5Z"/></svg>{SITE.phone}</a>
+        <a class="btn" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.06c.53-1 1.84-2.06 3.8-2.06 4.06 0 4.81 2.6 4.81 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.32-1.96 2.7V21h-4V9.75Z"/></svg>LinkedIn</a>
       </div>
-      <a class="tel rv" href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>
     </div>
   </section>
 </Base>

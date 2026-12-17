@@ -10,7 +10,7 @@ const on = <K extends keyof WindowEventMap>(t: K, f: (e: WindowEventMap[K]) => v
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const idle = (f: () => void) => ("requestIdleCallback" in window ? (window as any).requestIdleCallback(f, { timeout: 1200 }) : setTimeout(f, 300));
 
-let bee: { refresh: () => void; poke: () => void; where: () => { x: number; y: number; r: number } } | null = null;
+let bee: { refresh: () => void; hold: () => void; poke: () => void; where: () => { x: number; y: number; r: number } } | null = null;
 let beeLoading = false;
 
 // tapping the bee makes it do a loop and drop a little pollen
@@ -38,8 +38,22 @@ export function boot() {
   document.addEventListener("click", e => { const d = document.querySelector<HTMLDetailsElement>(".langs"); if (d?.open && !d.contains(e.target as Node)) d.open = false; });
   document.addEventListener("keydown", e => { if (e.key === "Escape") { const d = document.querySelector<HTMLDetailsElement>(".langs"); if (d) d.open = false; } });
   addEventListener("pointerdown", beeTap, { passive: true });
+  // buttons: the fill starts where you touch, and on a computer the button leans towards the pointer
+  let magnet: HTMLElement | null = null;
+  const aim = (e: PointerEvent, pull: boolean) => {
+    const b = (e.target as Element | null)?.closest?.(".btn") as HTMLElement | null;
+    if (b !== magnet) { if (magnet) magnet.style.translate = ""; magnet = pull ? b : null; }
+    if (!b) return;
+    const r = b.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+    b.style.setProperty("--mx", x + "px"); b.style.setProperty("--my", y + "px");
+    if (pull && !reduce()) b.style.translate = `${((x - r.width / 2) * .14).toFixed(1)}px ${((y - r.height / 2) * .24).toFixed(1)}px`;
+  };
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") aim(e, true); }, { passive: true });
+  addEventListener("pointerdown", e => aim(e, false), { passive: true });
   addEventListener("pointermove", beeHover, { passive: true });
   document.addEventListener("astro:page-load", page);
+  // while the page changes, the bee hovers where it is; it picks its new route once the new page has settled
+  document.addEventListener("astro:before-preparation", () => bee?.hold());
   document.addEventListener("astro:before-swap", () => { cleanups.forEach(f => { try { f(); } catch {} }); cleanups = []; });
 }
 
@@ -51,7 +65,7 @@ function page() {
   topShadow();
 
   // the bee starts once the first page is on screen, then just refreshes its route
-  if (bee) bee.refresh();
+  if (bee) setTimeout(() => bee!.refresh(), 450);
   else if (!beeLoading) {
     beeLoading = true;
     idle(() => import("./bee").then(m => { bee = m.startBee(document.getElementById("bee") as HTMLCanvasElement); }));
@@ -121,7 +135,8 @@ function home() {
   if (why) { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { why.classList.add("in"); io.disconnect(); } }, { threshold: .3 }); io.observe(why); cleanups.push(() => io.disconnect()); }
   const c = document.getElementById("glasshex") as HTMLCanvasElement | null;
   let stop: Cleanup | null = null, gone = false;
-  if (c) idle(() => import("./hex").then(m => { if (!gone) stop = m.startHex(c); }));
+  // the glass hexagon starts after the page transition, so the two never compete
+  if (c) setTimeout(() => idle(() => import("./hex").then(m => { if (!gone) stop = m.startHex(c); })), 800);
   cleanups.push(() => { gone = true; stop?.(); });
 
   const pc = document.getElementById("pollen") as HTMLCanvasElement | null;
@@ -184,10 +199,14 @@ function about() {
 /* ---------- SERVICES: opening rows + "what are you facing?" ---------- */
 function services() {
   const rows = [...document.querySelectorAll<HTMLElement>(".svc-row")];
+  // only the title row opens and closes a section; reading or tapping the text inside never closes it
   rows.forEach(row => {
-    const toggle = () => { const open = !row.classList.contains("open"); rows.forEach(r => { r.classList.remove("open"); r.setAttribute("aria-expanded", "false"); }); if (open) { row.classList.add("open"); row.setAttribute("aria-expanded", "true"); } };
-    row.addEventListener("click", toggle);
-    row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    const head = row.querySelector<HTMLButtonElement>(".svc-head");
+    head?.addEventListener("click", () => {
+      const open = !row.classList.contains("open");
+      rows.forEach(r => { r.classList.remove("open"); r.querySelector(".svc-head")?.setAttribute("aria-expanded", "false"); });
+      if (open) { row.classList.add("open"); head.setAttribute("aria-expanded", "true"); }
+    });
   });
   const btns = [...document.querySelectorAll<HTMLElement>(".pick-b")], panels = [...document.querySelectorAll<HTMLElement>(".pick-p")];
   const seg = document.querySelector<HTMLElement>(".pick .seg");
@@ -230,7 +249,7 @@ function work() {
   });
 }
 
-/* ---------- CONTACT: email on request, and the landing pad ---------- */
+/* ---------- CONTACT: email on request, and the flower the bee lands on ---------- */
 function contact() {
   const btn = document.getElementById("reveal") as HTMLButtonElement | null;
   if (btn) btn.addEventListener("click", () => {
@@ -242,7 +261,7 @@ function contact() {
     btn.classList.add("shown"); btn.textContent = btn.dataset.write || "Write to Karen Marie";
     btn.addEventListener("click", () => { location.href = `mailto:${addr}`; });
   }, { once: false });
-  const pad = document.getElementById("landing-pad");
+  const pad = document.querySelector<HTMLElement>(".flower");
   const land = () => pad?.classList.add("landed"), leave = () => pad?.classList.remove("landed");
   document.addEventListener("bee:landed", land); document.addEventListener("bee:left", leave);
   cleanups.push(() => { document.removeEventListener("bee:landed", land); document.removeEventListener("bee:left", leave); });

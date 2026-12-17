@@ -14,10 +14,12 @@ const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor
       <h1 class="title"><span class="line"><span>{t.services.h1[0]}</span></span><span class="line"><span>{t.services.h1[1]}</span></span></h1>
       <div class="svc">
         {SERVICES.map((s, i) => (
-          <div class:list={["svc-row", { open: i === 0 }]} role="button" tabindex="0" aria-expanded={i === 0 ? "true" : "false"}>
-            <h3>{s.title}</h3>
-            <div class="pm" aria-hidden="true"></div>
-            <div class="svc-body"><div><div class="svc-in">
+          <div class:list={["svc-row", { open: i === 0 }]}>
+            <h3><button class="svc-head" type="button" aria-expanded={i === 0 ? "true" : "false"} aria-controls={`svc-${i}`}>
+              <span class="svc-t">{s.title}</span>
+              <span class="pm" aria-hidden="true"></span>
+            </button></h3>
+            <div class="svc-body" id={`svc-${i}`}><div><div class="svc-in">
               <p>{s.text}</p>
               <ul>{s.items.map(it => <li>{it}</li>)}</ul>
               <div class="ex">{s.ex}</div>

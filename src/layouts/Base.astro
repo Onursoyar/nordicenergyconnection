@@ -65,7 +65,9 @@ const mobileTabs = [
   {alt.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alt[0].href, Astro.site)} />}
   <meta property="og:locale" content={{ en: "en_GB", sv: "sv_SE", da: "da_DK" }[lang]}>
   <script type="application/ld+json" set:html={JSON.stringify(person)} />
-  <script is:inline>document.documentElement.classList.remove("no-js")</script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <script is:inline src={u("/guard.js")}></script>
   <ClientRouter fallback="animate" />
 </head>
 <body data-page={page} style={`--bg:${BG[bg]}`}>
@@ -100,9 +102,10 @@ const mobileTabs = [
 
   <main id="main">
     <slot />
-    {page !== "contact" && page !== "home" && (
+    {page !== "contact" && (
       <footer class="foot">
-        <a class="btn solid" href={u(lp(lang, "/contact/"))}>{t.nav.cta}</a>
+        <a class="btn solid" href={u(lp(lang, "/contact/"))}>{t.nav.cta}<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4"/></svg></a>
+        <a class="btn" href={SITE.linkedin} target="_blank" rel="noopener noreferrer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3V9.75Zm6.5 0h3.83v1.54h.06c.53-1 1.84-2.06 3.8-2.06 4.06 0 4.81 2.6 4.81 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.32-1.96 2.7V21h-4V9.75Z"/></svg>LinkedIn</a>
       </footer>
     )}
   </main>
