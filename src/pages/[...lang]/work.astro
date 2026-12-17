@@ -1,18 +1,22 @@
 ---
-import Base from "../layouts/Base.astro";
-import NordicMap from "../components/NordicMap.astro";
-import { CASES } from "../data/site.js";
+import { T, lp, langPaths } from "../../i18n/content.js";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: "en" | "sv" | "da" };
+const t = T[lang];
+import Base from "../../layouts/Base.astro";
+import NordicMap from "../../components/NordicMap.astro";
+const { CASES } = t;
 ---
-<Base page="work" bg="linen" title="Work" description="Selected work by Karen Marie Sandgren across the Nordics, the Baltic Sea region and the UK.">
+<Base page="work" bg="linen" lang={lang} path="/work/" title={t.meta.work} description={t.meta.workDesc}>
   <section class="page" data-bee="0.8,0.7,0.42,160,8,4" data-bee-mobile="0.62,0.62,0.32,160,8,4">
     <div class="wrap">
-      <h1 class="title"><span class="line"><span>Where she</span></span><span class="line"><span>works.</span></span></h1>
-      <NordicMap />
+      <h1 class="title"><span class="line"><span>{t.work.h1[0]}</span></span><span class="line"><span>{t.work.h1[1]}</span></span></h1>
+      <NordicMap lang={lang} />
     </div>
   </section>
   <section class="sec" style="padding-top:clamp(40px,6vw,80px)" data-bee="0.8,0.72,0.42,120,4,0" data-bee-mobile="0.62,0.84,0.32,120,4,0">
     <div class="wrap">
-      <h2 class="h2 rv">Selected work.</h2>
+      <h2 class="h2 rv">{t.work.selected}</h2>
       <div class="cases">
         <div class="thread-rail" aria-hidden="true"><div class="thread-line"></div></div>
         <div class="dossiers">

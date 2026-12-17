@@ -3,11 +3,16 @@ import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import { SITE } from "../data/site.js";
 import { u } from "../lib/url.js";
+import { T, LANGS, LANG_NAMES, lp } from "../i18n/content.js";
 
-interface Props { title?: string; description?: string; image?: string; bg?: "paper" | "linen" | "sage" | "honey"; page: string; }
-const { title, description = SITE.description, image, bg = "paper", page } = Astro.props;
+interface Props { title?: string; description?: string; image?: string; bg?: "paper" | "linen" | "sage" | "honey"; page: string; lang?: "en" | "sv" | "da"; path?: string; }
+const { title, image, bg = "paper", page, lang = "en", path } = Astro.props;
+const t = T[lang];
+const description = Astro.props.description ?? t.meta.desc;
+// the same page in the other languages (notes are English only)
+const alt = path ? LANGS.map(l => ({ l, href: u(lp(l, path)) })) : [];
 const BG = { paper: "#F8F4EE", linen: "#F0E9DE", sage: "#E7ECE3", honey: "#F6ECDB" };
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.person}`;
+const fullTitle = title ? `${title} | ${SITE.name}` : t.meta.home;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = image ? new URL(u(image), Astro.site) : null;
 
@@ -29,20 +34,18 @@ const I = {
   contact: '<path d="M4 6.5h16v10.5H9l-5 3.5z"/>',
 };
 const tabs = [
-  { id: "about", href: "/about/", label: "About" },
-  { id: "services", href: "/services/", label: "Services" },
-  { id: "work", href: "/work/", label: "Work" },
+  { id: "about", href: lp(lang, "/about/"), label: t.nav.about },
+  { id: "services", href: lp(lang, "/services/"), label: t.nav.services },
+  { id: "work", href: lp(lang, "/work/"), label: t.nav.work },
 ];
 const mobileTabs = [
-  { id: "home", href: "/", label: "Home" },
-  { id: "about", href: "/about/", label: "About" },
-  { id: "services", href: "/services/", label: "Services" },
-  { id: "work", href: "/work/", label: "Work" },
-  { id: "contact", href: "/contact/", label: "Contact" },
+  { id: "home", href: lp(lang, "/"), label: t.nav.home },
+  ...tabs,
+  { id: "contact", href: lp(lang, "/contact/"), label: t.nav.contact },
 ];
 ---
 <!DOCTYPE html>
-<html lang="en" class="no-js">
+<html lang={lang} class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -58,6 +61,9 @@ const mobileTabs = [
   <meta property="og:url" content={canonical}>
   {ogImage && <meta property="og:image" content={ogImage}>}
   <meta name="twitter:card" content="summary_large_image">
+  {alt.map(a => <link rel="alternate" hreflang={a.l} href={new URL(a.href, Astro.site)} />)}
+  {alt.length > 0 && <link rel="alternate" hreflang="x-default" href={new URL(alt[0].href, Astro.site)} />}
+  <meta property="og:locale" content={{ en: "en_GB", sv: "sv_SE", da: "da_DK" }[lang]}>
   <script type="application/ld+json" set:html={JSON.stringify(person)} />
   <script is:inline>document.documentElement.classList.remove("no-js")</script>
   <ClientRouter fallback="animate" />
@@ -73,14 +79,19 @@ const mobileTabs = [
 
   <header class="top" transition:persist="top">
     <div class="wrap">
-      <a class="brand" href={u("/")} data-tab="home" aria-label={SITE.name}>
+      <a class="brand" href={u(lp(lang, "/"))} data-tab="home" aria-label={SITE.name}>
         <img src={u("/logo-mark.svg")} alt="" width="44" height="44">
         <span><b>Nordic Energy</b><i>Connection</i></span>
       </a>
       <nav class="menu" aria-label="Main">
         {tabs.map(t => <a href={u(t.href)} data-tab={t.id}>{t.label}</a>)}
       </nav>
-      <a class="cta-top" href={u("/contact/")} data-tab="contact">Get in touch</a>
+      <a class="cta-top" href={u(lp(lang, "/contact/"))} data-tab="contact">{t.nav.cta}</a>
+      {alt.length > 0 && (
+        <nav class="langs" aria-label={t.nav.lang}>
+          {alt.map(a => <a href={a.href} hreflang={a.l} lang={a.l} class:list={{ on: a.l === lang }} aria-current={a.l === lang ? "true" : undefined} title={LANG_NAMES[a.l]} data-astro-reload>{a.l.toUpperCase()}</a>)}
+        </nav>
+      )}
     </div>
   </header>
 
@@ -88,12 +99,12 @@ const mobileTabs = [
     <slot />
     <footer class="foot">
       <div class="wrap">
-        <a class="fb" href={u("/")}><img src={u("/logo-mark.svg")} alt="" width="34" height="34">Nordic Energy Connection</a>
+        <a class="fb" href={u(lp(lang, "/"))}><img src={u("/logo-mark.svg")} alt="" width="34" height="34">Nordic Energy Connection</a>
         <nav aria-label="Footer">
-          <a href={u("/about/")}>About</a><a href={u("/services/")}>Services</a><a href={u("/work/")}>Work</a><a href={u("/posts/")}>Notes</a>
-          <a href={u("/contact/")}>Contact</a><a href={SITE.linkedin}>LinkedIn</a>
+          {tabs.map(x => <a href={u(x.href)}>{x.label}</a>)}<a href={u("/posts/")}>{t.nav.notes}</a>
+          <a href={u(lp(lang, "/contact/"))}>{t.nav.contact}</a><a href={SITE.linkedin}>LinkedIn</a>
         </nav>
-        <small>© {new Date().getFullYear()} Nordic Energy Connection</small>
+        <small>© {new Date().getFullYear()} {t.footer.rights}</small>
       </div>
     </footer>
   </main>

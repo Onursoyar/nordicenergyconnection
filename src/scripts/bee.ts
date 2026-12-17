@@ -162,7 +162,7 @@ export function startBee(canvas: HTMLCanvasElement) {
 
   /* ---------- where the bee goes ---------- */
   type Stop = { el: HTMLElement; x: number; y: number; s: number; yaw: number; pitch: number; roll: number; anchor?: HTMLElement };
-  const mobile = () => innerWidth < 760;
+  const mobile = () => innerWidth <= 900; // same breakpoint as the phone/tablet layout
   function readStops(): Stop[] {
     return [...document.querySelectorAll<HTMLElement>("[data-bee]")].map(el => {
       const v = ((mobile() && el.dataset.beeMobile) || el.dataset.bee)!.split(",").map(Number);

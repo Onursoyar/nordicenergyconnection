@@ -237,7 +237,7 @@ function contact() {
     const a = document.createElement("a");
     a.className = "revealed"; a.href = `mailto:${addr}`; a.textContent = addr;
     btn.closest(".ctas")!.after(a);
-    btn.classList.add("shown"); btn.textContent = "Write to Karen Marie";
+    btn.classList.add("shown"); btn.textContent = btn.dataset.write || "Write to Karen Marie";
     btn.addEventListener("click", () => { location.href = `mailto:${addr}`; });
   }, { once: false });
   const pad = document.getElementById("landing-pad");

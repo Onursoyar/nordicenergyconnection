@@ -1,9 +1,13 @@
 ---
-import Base from "../layouts/Base.astro";
-import { SITE } from "../data/site.js";
+import { T, lp, langPaths } from "../../i18n/content.js";
+export const getStaticPaths = langPaths;
+const { lang } = Astro.props as { lang: "en" | "sv" | "da" };
+const t = T[lang];
+import Base from "../../layouts/Base.astro";
+import { SITE } from "../../data/site.js";
 const [user, domain] = SITE.email.split("@");
 ---
-<Base page="contact" bg="honey" title="Contact" description="Get in touch with Karen Marie Sandgren, Nordic Energy Connection.">
+<Base page="contact" bg="honey" lang={lang} path="/contact/" title={t.meta.contact} description={t.meta.contactDesc}>
   <section class="contact" data-bee="0,0,1,22,0,0" data-bee-mobile="0,0,1,22,0,0" data-bee-anchor="#landing-pad">
     <div class="wrap">
       <!-- the bee lands on the top edge of this hexagon -->
@@ -11,11 +15,11 @@ const [user, domain] = SITE.email.split("@");
         <span class="pad-glow"></span>
         <svg viewBox="0 0 100 87"><polygon points="25,.8 75,.8 99.2,43.5 75,86.2 25,86.2 .8,43.5" /><polygon class="in" points="34,16 66,16 82,43.5 66,71 34,71 18,43.5" /></svg>
       </div>
-      <h1><span class="line"><span>Let's talk.</span></span></h1>
-      <p class="lead rv" style="margin:22px auto 0">A short conversation is the easiest way to find out if and how Karen Marie can help.</p>
+      <h1><span class="line"><span>{t.contact.h1}</span></span></h1>
+      <p class="lead rv" style="margin:22px auto 0">{t.contact.lead}</p>
       <div class="ctas rv">
         <!-- the address is put together only when clicked, so bots can't read it -->
-        <button class="btn solid" type="button" id="reveal" data-u={user} data-d={domain}>Show email address</button>
+        <button class="btn solid" type="button" id="reveal" data-u={user} data-d={domain} data-write={t.contact.write}>{t.contact.show}</button>
         <a class="btn" href={SITE.linkedin}>LinkedIn</a>
       </div>
       <a class="tel rv" href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>
