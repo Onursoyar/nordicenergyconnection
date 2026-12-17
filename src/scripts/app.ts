@@ -60,6 +60,7 @@ function page() {
   if (name === "about") about();
   if (name === "services") services();
   if (name === "work") work();
+  if (name === "contact") contact();
 }
 
 /* ---------- menu and tab bar: highlight the current page ---------- */
@@ -225,4 +226,22 @@ function work() {
     el.addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(1200px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg) translateY(-4px)`; });
     el.addEventListener("pointerleave", () => el.style.transform = "");
   });
+}
+
+/* ---------- CONTACT: email on request, and the landing pad ---------- */
+function contact() {
+  const btn = document.getElementById("reveal") as HTMLButtonElement | null;
+  if (btn) btn.addEventListener("click", () => {
+    if (btn.classList.contains("shown")) return;
+    const addr = `${btn.dataset.u}@${btn.dataset.d}`;
+    const a = document.createElement("a");
+    a.className = "revealed"; a.href = `mailto:${addr}`; a.textContent = addr;
+    btn.closest(".ctas")!.after(a);
+    btn.classList.add("shown"); btn.textContent = "Write to Karen Marie";
+    btn.addEventListener("click", () => { location.href = `mailto:${addr}`; });
+  }, { once: false });
+  const pad = document.getElementById("landing-pad");
+  const land = () => pad?.classList.add("landed"), leave = () => pad?.classList.remove("landed");
+  document.addEventListener("bee:landed", land); document.addEventListener("bee:left", leave);
+  cleanups.push(() => { document.removeEventListener("bee:landed", land); document.removeEventListener("bee:left", leave); });
 }

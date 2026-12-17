@@ -15,7 +15,7 @@ const person = {
   "@context": "https://schema.org", "@type": "Person",
   name: SITE.person, jobTitle: SITE.role,
   worksFor: { "@type": "Organization", name: SITE.name, url: new URL(u("/"), Astro.site).href },
-  email: `mailto:${SITE.email}`, sameAs: [SITE.linkedin],
+  sameAs: [SITE.linkedin],
   knowsAbout: ["Energy security", "Nuclear energy", "Offshore wind", "Power-to-X", "Green transition", "Stakeholder engagement", "Conference moderation"],
   areaServed: ["Nordic countries", "Baltic Sea region", "United Kingdom"], knowsLanguage: ["Danish", "English"],
 };
@@ -91,9 +91,9 @@ const mobileTabs = [
         <a class="fb" href={u("/")}><img src={u("/logo-mark.svg")} alt="" width="34" height="34">Nordic Energy Connection</a>
         <nav aria-label="Footer">
           <a href={u("/about/")}>About</a><a href={u("/services/")}>Services</a><a href={u("/work/")}>Work</a><a href={u("/posts/")}>Notes</a>
-          <a href={SITE.linkedin}>LinkedIn</a><a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+          <a href={u("/contact/")}>Contact</a><a href={SITE.linkedin}>LinkedIn</a>
         </nav>
-        <small>© {new Date().getFullYear()} Nordic Energy Connection · {SITE.person}</small>
+        <small>© {new Date().getFullYear()} Nordic Energy Connection</small>
       </div>
     </footer>
   </main>

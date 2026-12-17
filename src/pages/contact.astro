@@ -1,17 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import { SITE } from "../data/site.js";
-import { u } from "../lib/url.js";
-const ar = '<svg class="ar" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h11M9 4l4 4-4 4"/></svg>';
+const [user, domain] = SITE.email.split("@");
 ---
 <Base page="contact" bg="honey" title="Contact" description="Get in touch with Karen Marie Sandgren, Nordic Energy Connection.">
-  <section class="contact" data-bee="0,0,1,90,25,0" data-bee-anchor="#landing-logo">
+  <section class="contact" data-bee="0,0,1,22,0,0" data-bee-mobile="0,0,1,22,0,0" data-bee-anchor="#landing-pad">
     <div class="wrap">
-      <img id="landing-logo" class="landing-logo" src={u("/logo-mark.svg")} alt="" width="110" height="110">
+      <!-- the bee lands on the top edge of this hexagon -->
+      <div class="pad" id="landing-pad" aria-hidden="true">
+        <span class="pad-glow"></span>
+        <svg viewBox="0 0 100 87"><polygon points="25,.8 75,.8 99.2,43.5 75,86.2 25,86.2 .8,43.5" /><polygon class="in" points="34,16 66,16 82,43.5 66,71 34,71 18,43.5" /></svg>
+      </div>
       <h1><span class="line"><span>Let's talk.</span></span></h1>
-      <a class="mail rv" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <p class="lead rv" style="margin:22px auto 0">A short conversation is the easiest way to find out if and how Karen Marie can help.</p>
       <div class="ctas rv">
-        <a class="btn solid" href={`mailto:${SITE.email}`}>Email Karen Marie <Fragment set:html={ar} /></a>
+        <!-- the address is put together only when clicked, so bots can't read it -->
+        <button class="btn solid" type="button" id="reveal" data-u={user} data-d={domain}>Show email address</button>
         <a class="btn" href={SITE.linkedin}>LinkedIn</a>
       </div>
       <a class="tel rv" href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>

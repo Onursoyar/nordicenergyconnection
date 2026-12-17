@@ -151,10 +151,12 @@ export function startBee(canvas: HTMLCanvasElement) {
     box = new THREE.Box3().setFromObject(holder);
     model.position.sub(box.getCenter(new THREE.Vector3()));
     box = new THREE.Box3().setFromObject(holder);
+    footY = box.min.y;
     // wings hinge on top of the thorax
     buildWings(new THREE.Vector3(box.min.x + (box.max.x - box.min.x) * .62, box.max.y * .78, (box.max.z - box.min.z) * .04));
   }
   let ready = false;
+  let footY = -.3;
   normalise(codeBee());
   ready = true; requestAnimationFrame(() => canvas.classList.add("ready"));
 
@@ -183,14 +185,14 @@ export function startBee(canvas: HTMLCanvasElement) {
     if (!st.anchor) return st;
     const r = st.anchor.getBoundingClientRect();
     const nx = ((r.left + r.width / 2) / innerWidth) * 2 - 1;
-    const ny = -(((r.top + r.height * .28) / innerHeight) * 2 - 1);
-    const s = (r.height * .95 / innerHeight) / .30;
+    const ny = -(((r.top + 1) / innerHeight) * 2 - 1);      // the top edge of the pad
+    const s = (r.width * .5 / innerHeight) / .30;            // about half the pad's width
     return { ...st, x: nx, y: ny, s };
   }
 
   function target() {
     if (!stops.length) return { ...cur, moving: 0, landed: 0 };
-    if (stops.length === 1) { const A = resolve(stops[0]); return { x: A.x, y: A.y, s: A.s, yaw: A.yaw, pitch: A.pitch, roll: A.roll, moving: 0, landed: A.anchor ? 1 : 0 }; }
+    if (stops.length === 1) { const A = resolve(stops[0]); return { x: A.x, y: A.y, s: A.s, yaw: A.yaw, pitch: A.pitch, roll: A.roll, moving: 0, landed: A.anchor ? 1 : 0, pad: !!A.anchor }; }
     const mid = scrollY + innerHeight * .5;
     // each stop is "reached" when the middle of its section is in the middle of the screen
     const maxMid = document.documentElement.scrollHeight - innerHeight * .5 - 2;
@@ -207,12 +209,13 @@ export function startBee(canvas: HTMLCanvasElement) {
       x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t) - arc * .22,
       s: lerp(A.s, B.s, t) * (1 + arc * .12),
       yaw: lerpAngle(A.yaw, B.yaw, t), pitch: lerp(A.pitch, B.pitch, t), roll: lerp(A.roll, B.roll, t),
-      moving: arc, landed: last ? clamp((t - .9) / .1, 0, 1) : 0
+      moving: arc, landed: last && B.anchor ? clamp((t - .9) / .1, 0, 1) : 0, pad: last && !!B.anchor && t > .9
     };
   }
 
   /* ---------- loop ---------- */
-  const cur = { x: 0, y: 0, s: 1, yaw: 150, pitch: 0, roll: 0, landed: 0 };
+  const cur = { x: 0, y: 0, s: 1, yaw: 150, pitch: 0, roll: 0, landed: 0, lift: 0 };
+  let touched = false;
   let first = true, lastX = 0, lastY = 0;
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener("pointermove", e => { mouse.x = e.clientX / innerWidth * 2 - 1; mouse.y = -(e.clientY / innerHeight * 2 - 1); });
@@ -233,10 +236,18 @@ export function startBee(canvas: HTMLCanvasElement) {
     const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
     const tg = target();
     if (first || reduce) { Object.assign(cur, tg); first = false; }
-    const k = 1 - Math.exp(-dt * 3.2), ky = 1 - Math.exp(-dt * 2.6);
+    const glide = (tg as any).pad ? 1.9 : 3.2;
+    const k = 1 - Math.exp(-dt * glide), ky = 1 - Math.exp(-dt * 2.6);
     cur.x = lerp(cur.x, tg.x, k); cur.y = lerp(cur.y, tg.y, k); cur.s = lerp(cur.s, tg.s, k);
     cur.pitch = lerp(cur.pitch, tg.pitch, k); cur.roll = lerp(cur.roll, tg.roll, k);
-    cur.yaw = lerpAngle(cur.yaw, tg.yaw, ky); cur.landed = lerp(cur.landed, tg.landed, k);
+    cur.yaw = lerpAngle(cur.yaw, tg.yaw, ky);
+    // standing height: lift the bee so its feet, not its middle, rest on the edge
+    cur.lift = lerp(cur.lift, (tg as any).pad ? -footY : 0, k);
+    const near = Math.hypot(cur.x - tg.x, cur.y - tg.y) < .012 && Math.abs(cur.s - tg.s) < .02;
+    const want = (tg as any).pad && near ? 1 : 0;
+    cur.landed = lerp(cur.landed, want, 1 - Math.exp(-dt * (want ? 1.6 : 4)));
+    if (!touched && cur.landed > .85) { touched = true; document.dispatchEvent(new CustomEvent("bee:landed")); }
+    if (touched && cur.landed < .5) { touched = false; document.dispatchEvent(new CustomEvent("bee:left")); }
     const vx = (cur.x - lastX) / dt, vy = (cur.y - lastY) / dt; lastX = cur.x; lastY = cur.y;
 
     const km = 1 - Math.exp(-dt * 2);
@@ -254,7 +265,7 @@ export function startBee(canvas: HTMLCanvasElement) {
     const pk = pokeT < 1 ? Math.sin(pokeT * Math.PI) : 0;
     flight.position.set(
       (cur.x + wx) * halfW + (Math.sin(t * 1.3) * .04 + mouse.sx * .12) * free,
-      (cur.y + wy) * halfH + hover * halfH * .5 + mouse.sy * .08 * free + pk * halfH * .18,
+      (cur.y + wy) * halfH + hover * halfH * .5 + mouse.sy * .08 * free + pk * halfH * .18 + cur.lift * halfH * 2 * .30 * cur.s,
       Math.sin(t * .9) * .15 * free);
     flight.scale.setScalar(halfH * 2 * .30 * cur.s);
     flight.rotation.set(0, -THREE.MathUtils.degToRad(cur.yaw + mouse.sx * 12 * free + clamp(wdx * 900, -35, 35)), 0);
